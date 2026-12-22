@@ -30,6 +30,16 @@ PARITY_CASES = {
     "fx_option_gk": [{}, {"option": "put"}, {"spot": 30, "strike": 31, "days": 90, "r_dom": 0.40, "r_for": 0.05, "vol": 0.15, "notional": 1e6, "option": "call"}],
     "var_es_historical": [{"n_scenarios": 20000, "confidence": 0.975}, {"n_scenarios": 20000, "confidence": 0.99, "distribution": "student_t", "df": 4}],
     "historical_var_fx": [{"n_days": 2000}],
+    "sbm_girr_delta": [{}, {"usd_10y": 20000}, {"usd_10y": -25000, "eur_10y": 0},
+                       {"usd_2y": 10000, "usd_5y": -9000, "usd_30y": 4000, "eur_5y": -30000, "eur_10y": -8000, "reduced_weights": False}],
+    "drc_nonsec": [{}, {"same_issuer": True}, {"same_issuer": True, "long_seniority": "equity"},
+                   {"long_maturity": 0.1, "short_maturity": 0.5, "long_seniority": "covered_bond", "long_rating": "AAA", "short_rating": "CCC"},
+                   {"long_notional": 0, "short_notional": 0}],
+    "rfet_check": [{}, {"observations": 24, "gap_days": 0}, {"observations": 100, "gap_days": 120}, {"observations": 365, "gap_days": 180, "gap_start": 300}],
+    "backtest_traffic_light": [{}, {"actual_exceptions": 0, "hypothetical_exceptions": 0}, {"actual_exceptions": 12, "desk_exceptions_99": 13},
+                               {"hypothetical_exceptions": 9, "true_coverage": 0.95, "desk_exceptions_975": 31}],
+    "pla_test": [{}, {"unexplained": 0.75}, {"vol_ratio": 0.7}, {"bias": -0.4, "seed": 99999}, {"unexplained": 0, "vol_ratio": 1.0}],
+    "ima_capital": [{}, {"exceptions": 0}, {"exceptions": 12}, {"imcc_avg": 80e6}, {"sa_green": 0, "sa_amber": 0}],
 }
 
 

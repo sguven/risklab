@@ -1,0 +1,106 @@
+title: Default Risk Charge (DRC)
+level: intermediate
+summary: Capital for the loss when an issuer defaults overnight, and why a short in one name is only a partial hedge for a long in another.
+sections:
+  concept: |
+    Credit spreads usually drift. Defaults jump. The **default risk charge** covers that jump:
+    the loss if an issuer you are exposed to fails suddenly. The sensitivities-based method
+    handles spread moves, and the DRC handles the **jump-to-default (JTD)** on top.
+
+    For ordinary bonds, equities and credit derivatives (non-securitisations) it takes four steps:
+
+    1. **Gross JTD** for every position: what you lose, or gain, if the issuer defaults today.
+    2. **Net JTD** per issuer: longs and shorts in the *same* name can offset.
+    3. **Hedge benefit ratio** per bucket: shorts in *other* names give a discounted benefit.
+    4. **Risk weights** by rating, then a simple sum over three buckets: corporates, sovereigns,
+       and local governments and municipalities.
+  why_it_matters: |
+    - **It separates offsetting from hedging.** Short the same issuer and the exposure can disappear.
+      Short a similar issuer and it only shrinks, because one can default without the other.
+    - **Low-rated names dominate.** The weight is 0.5% for AAA, 6% for BBB, 15% for BB and 50% for
+      CCC, so a small high-yield position can outweigh a large investment-grade book.
+    - **Seniority matters.** Short equity can offset a long bond in the same issuer. A short bond
+      cannot offset long equity, because equity can be wiped out while the bond still recovers.
+    - **Equities are in scope.** A long share position carries default risk with a 100% loss.
+  real_world_example: |
+    A credit desk owns BB bonds of one car maker and has bought protection on a BBB competitor.
+    The trader sees a sector hedge. In a sector-wide sell-off it works. If only the car maker
+    defaults, the desk loses on the bonds and the protection on the competitor pays nothing. The
+    hedge benefit ratio gives credit for the first case without pretending the second cannot happen.
+  mathematical_logic:
+    intro: |
+      Longs lose on default and carry positive numbers. Shorts gain and carry negative numbers.
+      P&L is market value minus notional, so losses already taken are not counted twice.
+    formulas:
+      - latex: "JTD_{long} = \\max(LGD\\times N + P\\&L,\\ 0), \\qquad JTD_{short} = \\min(LGD\\times N + P\\&L,\\ 0)"
+        caption: MAR22.11. Gross jump-to-default.
+      - latex: "LGD = 25\\%\\ \\text{(covered)},\\quad 75\\%\\ \\text{(senior)},\\quad 100\\%\\ \\text{(non-senior debt, equity)}"
+        caption: MAR22.12. Prescribed loss given default.
+      - latex: "w(M) = \\min(\\max(M,\\ 0.25),\\ 1)"
+        caption: MAR22.15 and MAR22.18. Positions under one year are scaled down, with a three-month floor.
+      - latex: "HBR = \\frac{\\sum netJTD_{long}}{\\sum netJTD_{long} + \\sum |netJTD_{short}|}"
+        caption: MAR22.23. Hedge benefit ratio, computed before risk weights.
+      - latex: "DRC_b = \\max\\Big[\\sum_{long} RW_i\\,netJTD_i - HBR\\sum_{short} RW_i\\,|netJTD_i|,\\ 0\\Big]"
+        caption: MAR22.25. Bucket capital; buckets are then added with no offset between them (MAR22.26).
+  variables:
+    - {symbol: "N", name: notional, meaning: "Face value; positive for a long exposure, negative for a short", units: currency}
+    - {symbol: "P\\&L", name: P&L already taken, meaning: "Market value minus notional", units: currency}
+    - {symbol: "LGD", name: loss given default, meaning: "Prescribed share of notional lost at default", units: "%"}
+    - {symbol: "M", name: maturity, meaning: "Remaining maturity; for derivatives, that of the contract (MAR22.17)", units: years}
+    - {symbol: "HBR", name: hedge benefit ratio, meaning: "Between 0 and 1; the share of the short side that counts as a hedge", units: "—"}
+    - {symbol: "RW_i", name: default risk weight, meaning: "Set by credit quality, from 0.5% (AAA) to 100% (defaulted)", units: "%"}
+  worked_example:
+    intro: |
+      Long 10m face of a BB senior bond trading at 95, and short 6m of a BBB senior bond of a
+      **different** issuer at par. Both mature in five years.
+    steps:
+      - {label: "Gross JTD of the long", math: "75\\%\\times 10\\text{m} + (9.5\\text{m} - 10\\text{m})", result: "7.0m"}
+      - {label: "Gross JTD of the short", math: "75\\%\\times(-6\\text{m}) + 0", result: "−4.5m"}
+      - {label: "Maturity weight", math: "M \\ge 1 \\Rightarrow w = 1", result: "no scaling"}
+      - {label: "Hedge benefit ratio", math: "7.0 / (7.0 + 4.5)", result: "0.609"}
+      - {label: "Bucket DRC", math: "15\\%\\times 7.0\\text{m} - 0.609\\times 6\\%\\times 4.5\\text{m}", result: "885,652"}
+      - {label: "Compare: no short at all", math: "15\\%\\times 7.0\\text{m}", result: "1,050,000, so the hedge saves 16%"}
+      - {label: "Compare: the short is on the same issuer", math: "15\\%\\times(7.0\\text{m} - 4.5\\text{m})", result: "375,000, so offsetting saves 64%"}
+  related_concepts:
+    - {slug: sensitivities-based-method, title: Sensitivities-Based Method (SBM)}
+    - {slug: credit-spread-risk, title: Credit spread risk}
+    - {slug: residual-risk-add-on, title: Residual Risk Add-on (RRAO)}
+    - {slug: ima-default-risk-charge, title: IMA Default Risk Charge}
+    - {slug: ima-capital-requirements, title: IMA capital requirements}
+exercise:
+  calc_id: drc_nonsec
+  title: Offset or hedge?
+  description: |
+    The defaults reproduce the worked example. Tick **same issuer** and watch capital fall from
+    885,652 to 375,000. Then set long seniority to **equity**, keeping the senior short: offsetting
+    is refused, because a short in a bond cannot offset a long in the equity. Finally, untick same issuer and set
+    the short rating to **CCC**: the charge drops to zero, although the
+    long has not changed. Shorting a riskier name than you own flatters the hedge.
+regulatory_references:
+  - {id: MAR22.11, note: "Gross JTD formulas"}
+  - {id: MAR22.12, note: "LGD by seniority"}
+  - {id: MAR22.19, note: "Offsetting within one obligor and the seniority condition"}
+  - {id: MAR22.23, note: "Hedge benefit ratio"}
+  - {id: MAR22.24, note: "Default risk weights by credit quality"}
+  - {id: MAR22.25, note: "Bucket capital"}
+questions:
+  - id: q1
+    stem: A desk is long shares of a company and short its senior bond. Can the two offset in net JTD?
+    choices: ["Yes, same issuer", "Yes, if maturities match", "No, the short is senior to the long", "Only with supervisory approval"]
+    answer_index: 2
+    rationale: MAR22.19 requires the short to have the same or lower seniority than the long.
+  - id: q2
+    stem: What does the hedge benefit ratio do?
+    choices: ["Discounts the benefit of shorts in other names", "Scales LGD by rating", "Offsets corporates against sovereigns", "Converts capital into RWA"]
+    answer_index: 0
+    rationale: Shorts in the same bucket but different names get only partial recognition.
+  - id: q3
+    stem: A one-month position is weighted by…
+    choices: ["1/12", "1/2", "1", "1/4"]
+    answer_index: 3
+    rationale: MAR22.18 floors the maturity weight at three months, one quarter of a year.
+  - id: q4
+    stem: Corporate DRC is 5m and sovereign DRC is 2m. Non-securitisation DRC is…
+    choices: ["5m", "7m", "About 5.4m (root of squares)", "3m"]
+    answer_index: 1
+    rationale: MAR22.26 recognises no hedging between buckets; they are added.

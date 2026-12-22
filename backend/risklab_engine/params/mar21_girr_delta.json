@@ -1,0 +1,10 @@
+{
+  "source": "Basel Framework MAR21.4, MAR21.6 and MAR21.41-21.50 (in force 2023-01-01, last update 2026-03-23)",
+  "verified_on": "2026-12-22",
+  "tenor_risk_weights": {"0.25": 0.017, "0.5": 0.017, "1": 0.016, "2": 0.013, "3": 0.012, "5": 0.011, "10": 0.011, "15": 0.011, "20": 0.011, "30": 0.011},
+  "theta": 0.03,
+  "tenor_correlation_floor": 0.40,
+  "cross_bucket_gamma": 0.50,
+  "high_multiplier": 1.25,
+  "low_multiplier": 0.75
+}

@@ -1,0 +1,104 @@
+title: P&L Attribution Test (PLA)
+level: advanced
+summary: Does the risk model see the same P&L as the front office? Two statistics decide whether a desk may keep its internal model.
+sections:
+  concept: |
+    Banks usually price trades with one system and measure risk with another. The risk system takes
+    shortcuts: fewer curve points, proxies, simpler pricing. The **P&L attribution test** checks
+    whether those shortcuts matter.
+
+    For each desk it compares two daily series over 250 days:
+
+    - **Hypothetical P&L (HPL)**: yesterday's positions revalued by the front-office models.
+    - **Risk-theoretical P&L (RTPL)**: the same positions revalued by the risk model's engine, using
+      only the risk factors in that model.
+
+    Two statistics are computed. **Spearman correlation** asks whether good and bad days line up.
+    The **Kolmogorov-Smirnov (KS)** distance asks whether the two sets of P&L have the same shape.
+    The weaker result puts the desk in the green, amber or red zone.
+  why_it_matters: |
+    - **It decides desk by desk.** Red means the standardised approach. Amber means a capital
+      surcharge. Only green has no consequence.
+    - **It catches what backtesting misses.** A model can have few exceptions simply because VaR is
+      too high. PLA asks whether it moves for the right reasons.
+    - **Well-hedged desks struggle.** When hedges cancel most of the P&L, what remains is small basis
+      risk, which is exactly what risk models simplify. A low-risk desk can fail more easily than a
+      directional one.
+    - **The two metrics point to different faults.** Low correlation suggests missing risk factors or
+      timing gaps. High KS suggests risk that is systematically too large or too small.
+  real_world_example: |
+    A swaptions desk uses a full volatility surface in the front office and a coarser grid in the
+    risk model. On most days both agree. When the wings of the surface move, HPL shows it and RTPL
+    does not. Correlation falls to 0.77, the desk lands in amber and capital rises. The usual first
+    suspects are data timing (closing prices taken at different hours) and missing risk factors, in
+    that order, because timing is cheaper to fix.
+  mathematical_logic:
+    intro: |
+      Rank each series from 1 (worst day) to 250 (best day) and write $R$ for the ranks. $F$ is the
+      empirical distribution: the share of days at or below a value.
+    formulas:
+      - latex: "\\rho_S = \\frac{\\mathrm{cov}(R_{HPL},\\ R_{RTPL})}{\\sigma_{R_{HPL}}\\ \\sigma_{R_{RTPL}}}"
+        caption: MAR32.36 to MAR32.38. Spearman correlation, the ordinary correlation of the ranks.
+      - latex: "KS = \\max_x\\ \\big|F_{HPL}(x) - F_{RTPL}(x)\\big|"
+        caption: MAR32.39 to MAR32.41. Largest gap between the two distributions.
+      - latex: "\\text{Green: } \\rho_S > 0.80 \\ \\text{and}\\ KS < 0.09"
+        caption: MAR32.42. Both conditions are needed.
+      - latex: "\\text{Red: } \\rho_S < 0.70 \\ \\text{or}\\ KS > 0.12"
+        caption: MAR32.42. Either one is enough. Everything else is amber.
+  variables:
+    - {symbol: "\\mathrm{HPL}", name: hypothetical P&L, meaning: "Front-office revaluation of yesterday's positions; must match the HPL used in backtesting", units: currency}
+    - {symbol: "\\mathrm{RTPL}", name: risk-theoretical P&L, meaning: "Risk-engine revaluation, including non-modellable factors in the desk's model", units: currency}
+    - {symbol: "\\rho_S", name: Spearman correlation, meaning: "Do the two series rank the days the same way?", units: "—"}
+    - {symbol: "KS", name: Kolmogorov-Smirnov distance, meaning: "Do the two series have the same distribution? Smaller is better", units: "—"}
+  worked_example:
+    intro: |
+      The simulator builds 250 days of HPL and distorts RTPL in one way at a time. All other
+      settings stay at their defaults (30% unexplained noise, seed 7).
+    steps:
+      - {label: "Mild noise, correct size", math: "\\rho_S = 0.947,\\quad KS = 0.032", result: "green"}
+      - {label: "More unexplained P&L (0.75)", math: "\\rho_S = 0.773,\\quad KS = 0.036", result: "amber; only correlation reacts"}
+      - {label: "Unexplained P&L as large as HPL (1.0)", math: "\\rho_S = 0.673,\\quad KS = 0.032", result: "red on correlation"}
+      - {label: "Risk understated by 30% (volatility ratio 0.7)", math: "\\rho_S = 0.947,\\quad KS = 0.132", result: "red on KS; correlation does not move"}
+  related_concepts:
+    - {slug: backtesting, title: Backtesting}
+    - {slug: hypothetical-pnl, title: "Hypothetical P&L"}
+    - {slug: risk-theoretical-pnl, title: "Risk-Theoretical P&L"}
+    - {slug: traffic-light-zones, title: Traffic light zones}
+    - {slug: rfet, title: Risk Factor Eligibility Test (RFET)}
+    - {slug: ima-capital-requirements, title: IMA capital requirements}
+exercise:
+  calc_id: pla_test
+  title: Break the risk model three ways
+  description: |
+    Raise **unexplained** and only Spearman reacts. Reset, lower **vol ratio** to 0.7 and only KS
+    reacts: the ranking of days is untouched, but the model shows too little risk. Reset and add a
+    **bias** of 0.2, a constant daily difference such as unmatched carry, and KS reacts again. Now
+    change the **seed** near a threshold: the same model can switch zone by luck alone.
+regulatory_references:
+  - {id: MAR32.22, note: "What RTPL must and must not include"}
+  - {id: MAR32.25, note: "Definition of HPL"}
+  - {id: MAR32.30, note: "When input data may be aligned"}
+  - {id: MAR32.42, note: "Zones and thresholds, Table 2"}
+  - {id: MAR32.43, note: "Red zone and the way back"}
+  - {id: MAR33.45, note: "Surcharge for amber desks"}
+questions:
+  - id: q1
+    stem: Spearman is 0.95 and KS is 0.13. Which zone?
+    choices: ["Green", "Red", "Amber", "Not enough data"]
+    answer_index: 1
+    rationale: KS above 0.12 is enough for red, whatever the correlation.
+  - id: q2
+    stem: A risk model captures the right factors but shows only 60% of the true volatility. Which metric catches it?
+    choices: ["Spearman", "Both equally", "KS", "Neither"]
+    answer_index: 2
+    rationale: Scaling does not change the ranking of days, so Spearman is blind to it; the distribution is narrower, so KS rises.
+  - id: q3
+    stem: Why can a well-hedged desk fail more easily than a directional one?
+    choices: ["Its remaining P&L is mostly the basis risk that models simplify", "It has more exceptions", "Its liquidity horizons are longer", "Hedged desks need higher thresholds"]
+    answer_index: 0
+    rationale: Once hedges cancel the main moves, small modelling differences make up most of what is left.
+  - id: q4
+    stem: A red-zone desk wants to return to the IMA. It needs…
+    choices: ["One green month", "A higher multiplier", "A new desk head", "A green PLA result and satisfactory backtesting over the past 12 months"]
+    answer_index: 3
+    rationale: MAR32.43 sets both conditions.

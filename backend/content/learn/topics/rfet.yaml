@@ -1,0 +1,99 @@
+title: Risk Factor Eligibility Test (RFET)
+level: advanced
+summary: Whether a risk factor has enough real prices to stay in the Expected Shortfall model, and what it costs when it does not.
+sections:
+  concept: |
+    An internal model is only as good as the prices behind it. The **risk factor eligibility test**
+    asks a blunt question of every risk factor: does this thing actually trade?
+
+    The test counts **real price observations** over a year, at most one per day. A factor passes
+    in either of two ways:
+
+    - at least **24** observations in the year, **and** no 90-day period with fewer than **four**; or
+    - at least **100** observations in the year.
+
+    Factors that pass can be **modellable** and enter Expected Shortfall. Factors that fail are
+    **non-modellable (NMRFs)** and are capitalised one by one through the stress scenario measure, SES.
+  why_it_matters: |
+    - **Failing is expensive.** NMRFs leave the diversified ES model. Each gets its own stress loss
+      with a horizon of at least 20 days (MAR33.16), and little diversification is recognised.
+    - **Gaps count, not just totals.** A factor with 60 observations bunched into spring and autumn
+      can fail because one quiet summer breaks the 90-day rule.
+    - **What counts as "real" is strict.** The bank's own trades, verifiable trades between other
+      arm's-length parties, and committed quotes qualify. Collateral valuations do not (MAR31.12).
+    - **It is a data control as much as a model test.** The evidence is trade records, vendor audit
+      reports and mapping documents, so weak lineage fails the test even when the market is active.
+  real_world_example: |
+    A bank models a ten-year spread for a mid-sized industrial issuer. The bond trades often after
+    results and hardly at all in the summer. Forty trades in the year clear the count of 24, but a
+    two-month silence leaves one 90-day window with three observations, so the factor is
+    non-modellable. A common response is to model a liquid sector spread, which passes, and
+    capitalise only the gap between the issuer and the sector as an NMRF (MAR31.13, footnote 3).
+  mathematical_logic:
+    intro: |
+      Let $D$ be the set of days in the past year with at least one real price. Two or more prices
+      on the same day count once.
+    formulas:
+      - latex: "|D| \\ge 24 \\quad\\text{and}\\quad \\min_{s}\\ \\#\\{d\\in D:\\ s\\le d < s+90\\} \\ge 4"
+        caption: Criterion 1, count and spacing (MAR31.13(1)).
+      - latex: "|D| \\ge 100"
+        caption: Criterion 2, count alone (MAR31.13(2)).
+      - latex: "\\text{passes} = \\text{criterion 1} \\ \\lor\\ \\text{criterion 2}"
+        caption: Either is enough. Passing is necessary for modellability, not sufficient (MAR31.12, MAR31.25).
+  variables:
+    - {symbol: "D", name: observation days, meaning: "Distinct days with a real price that is representative of the factor", units: days}
+    - {symbol: "s", name: window start, meaning: "First day of a 90-day period; every possible start is checked", units: day}
+    - {symbol: "|D|", name: observation count, meaning: "Number of distinct observation days in 12 months", units: count}
+  worked_example:
+    intro: |
+      A credit spread has 40 real prices in the year, evenly spread except for a 60-day silence
+      from day 150.
+    steps:
+      - {label: "Count", math: "|D| = 40 \\ge 24", result: "count is fine"}
+      - {label: "Typical spacing outside the gap", math: "(365-60)/40 \\approx 7.6\\ \\text{days}", result: "one price every 7 or 8 days"}
+      - {label: "Worst 90-day window: 60 silent days leave 30 active ones", math: "30 / 7.6 \\approx 3.9", result: "as few as 3 observations"}
+      - {label: "Criterion 1", math: "3 < 4", result: "fails"}
+      - {label: "Criterion 2", math: "40 < 100", result: "fails"}
+      - {label: "Outcome", result: "NMRF: the factor leaves ES and is capitalised through SES"}
+  related_concepts:
+    - {slug: modellable-risk-factors, title: Modellable Risk Factors (MRF)}
+    - {slug: non-modellable-risk-factors, title: Non-Modellable Risk Factors (NMRF)}
+    - {slug: ses, title: Stress Scenario Risk Measure (SES)}
+    - {slug: liquidity-horizons, title: Liquidity horizons}
+    - {slug: expected-shortfall, title: Expected Shortfall (ES)}
+    - {slug: pla-test, title: "P&L Attribution Test (PLA)"}
+exercise:
+  calc_id: rfet_check
+  title: How long a silence can a risk factor survive?
+  description: |
+    The defaults fail with 40 observations and a 60-day gap. Shorten the gap to **55** days and the
+    factor passes. Put it back to 60 and raise observations to **50**: it passes again. Now try
+    **100** observations with a **120-day** gap: it passes through the second criterion, even though
+    nothing traded for four months. That is a known soft spot in the rule and worth challenging.
+regulatory_references:
+  - {id: MAR31.12, note: "What qualifies as a real price"}
+  - {id: MAR31.13, note: "The two observation criteria, run quarterly"}
+  - {id: MAR31.16, note: "Bucketing approaches for curves and surfaces"}
+  - {id: MAR31.26, note: "Seven principles that apply beyond the count"}
+  - {id: MAR33.16, note: "How a failing factor is capitalised"}
+questions:
+  - id: q1
+    stem: A factor has 60 observations, but one 90-day period contains only two. It…
+    choices: ["Passes, because 60 is above 24", "Passes if the supervisor agrees", "Fails both criteria", "Passes the second criterion"]
+    answer_index: 2
+    rationale: The spacing condition breaks criterion 1, and 60 is below the 100 needed for criterion 2.
+  - id: q2
+    stem: Which does NOT count as a real price?
+    choices: ["A collateral valuation", "The bank's own trade", "A verifiable trade between two other firms", "A committed quote collected through a vendor"]
+    answer_index: 0
+    rationale: MAR31.12 excludes collateral reconciliations and valuations.
+  - id: q3
+    stem: Five trades in the same factor on one day count as…
+    choices: ["Five observations", "Zero", "Depends on trade size", "One observation"]
+    answer_index: 3
+    rationale: At most one observation per day is counted.
+  - id: q4
+    stem: A factor passes the RFET. Is it modellable?
+    choices: ["Always", "Only if its data also meet the MAR31.26 principles", "Only if its liquidity horizon is 10 days", "Only for the next month"]
+    answer_index: 1
+    rationale: The RFET is a necessary condition; the data used in the model must also be accurate and representative.

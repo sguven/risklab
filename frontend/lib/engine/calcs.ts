@@ -5,26 +5,14 @@
  * including the calculation trace and warnings. Deterministic calcs are verified bit-for-bit
  * (to 1e-9 relative) and simulated calcs statistically by scripts/parity.ts.
  */
-import type { CalcResponse, CalcSummary, TraceStep, ValidationLabel } from "../api";
+import type { CalcResponse, CalcSummary, ValidationLabel } from "../api";
+import { frtbRunners } from "./frtb";
 import {
   histogram, makeNormal, makeRng, mean, normCdf, normPdf, normPpf, quantileLinear, stdSample, studentT,
 } from "./math";
+import { Trace } from "./trace";
 
 export const ENGINE_VERSION = "0.1.0-ts";
-
-class Trace {
-  steps: TraceStep[] = [];
-  warnings: string[] = [];
-  add(label: string, output: unknown, opts: { formula?: string; inputs?: Record<string, unknown>; reference?: string | null } = {}) {
-    this.steps.push({ step: this.steps.length + 1, label, formula: opts.formula ?? null, inputs: opts.inputs ?? {}, output: fmt(output), reference: opts.reference ?? null });
-  }
-  warn(m: string) { this.warnings.push(m); }
-}
-
-function fmt(v: unknown): string {
-  if (typeof v === "number") return Math.abs(v) >= 1000 ? v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(v.toPrecision(6)).toString();
-  return String(v);
-}
 
 // ---------------------------------------------------------------- shared formulas
 const POSITION_VALUE = 1_000_000;
@@ -109,6 +97,8 @@ const num = (p: Inputs, k: string) => Number(p[k]);
 const str = (p: Inputs, k: string) => String(p[k]);
 
 const runners: Record<string, Runner> = {
+  ...frtbRunners,
+
   var_es_historical(p) {
     const t = new Trace();
     const n = num(p, "n_scenarios"), vol = num(p, "daily_vol"), conf = num(p, "confidence"), seed = num(p, "seed");
