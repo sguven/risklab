@@ -195,8 +195,8 @@
 "title": "Sensitivities-Based Method (SBM)",
 "level": "intermediate",
 "ordinal": 1,
-"authored": false,
-"exercise_calc": null
+"authored": true,
+"exercise_calc": "sbm_girr_delta"
 },
 {
 "slug": "delta-risk",
@@ -291,8 +291,8 @@
 "title": "Default Risk Charge (DRC)",
 "level": "intermediate",
 "ordinal": 13,
-"authored": false,
-"exercise_calc": null
+"authored": true,
+"exercise_calc": "drc_nonsec"
 },
 {
 "slug": "residual-risk-add-on",
@@ -348,8 +348,8 @@
 "title": "Risk Factor Eligibility Test (RFET)",
 "level": "advanced",
 "ordinal": 4,
-"authored": false,
-"exercise_calc": null
+"authored": true,
+"exercise_calc": "rfet_check"
 },
 {
 "slug": "modellable-risk-factors",
@@ -413,8 +413,8 @@
 "title": "Backtesting",
 "level": "advanced",
 "ordinal": 1,
-"authored": false,
-"exercise_calc": null
+"authored": true,
+"exercise_calc": "backtest_traffic_light"
 },
 {
 "slug": "actual-pnl",
@@ -445,8 +445,8 @@
 "title": "P&L Attribution Test (PLA)",
 "level": "advanced",
 "ordinal": 5,
-"authored": false,
-"exercise_calc": null
+"authored": true,
+"exercise_calc": "pla_test"
 },
 {
 "slug": "traffic-light-zones",
@@ -502,8 +502,8 @@
 "title": "IMA capital requirements",
 "level": "intermediate",
 "ordinal": 2,
-"authored": false,
-"exercise_calc": null
+"authored": true,
+"exercise_calc": "ima_capital"
 },
 {
 "slug": "risk-weighted-assets",
@@ -1010,7 +1010,7 @@
 {
 "slug": "backtesting",
 "title": "Backtesting",
-"authored": false
+"authored": true
 },
 {
 "slug": "liquidity-horizons",
@@ -1708,6 +1708,505 @@
 }
 ]
 },
+"sensitivities-based-method": {
+"title": "Sensitivities-Based Method (SBM)",
+"level": "intermediate",
+"summary": "How the Standardised Approach turns a desk's sensitivities into capital, through risk weights, correlations and three correlation scenarios.",
+"sections": {
+"concept": "The **sensitivities-based method** is the largest part of the FRTB Standardised Approach. The\nbank does not run a model. It supplies its **sensitivities** (how much value changes when a\nrate, spread, price or volatility moves) and the regulator supplies everything else.\n\nThe recipe is the same in all seven risk classes:\n\n1. Net the sensitivities to each prescribed risk factor.\n2. Multiply each by a prescribed **risk weight**.\n3. Combine them inside a **bucket** using prescribed correlations.\n4. Combine the buckets using a second set of correlations.\n\nThis runs separately for **delta** (linear risk), **vega** (volatility risk) and **curvature**\n(what delta misses in a large move). The whole calculation is then repeated under low, medium and high\ncorrelations, and the largest portfolio total becomes the requirement.\n",
+"why_it_matters": "- **Every bank computes it.** It is the capital number for desks without model approval and the\n  benchmark against which model capital is compared (MAR33.43).\n- **It rewards real hedges, within limits.** A 10-year position hedges a 9-year one well. A\n  2-year position hedges a 10-year one only partly, and the correlations say how much.\n- **It is comparable.** Two banks with the same sensitivities get the same answer, so\n  differences point to data and mapping. That is where a reviewer should look first.\n- **Hedged books are the sensitive ones.** For a directional book the correlation scenario\n  barely matters. For a curve or basis trade it can change capital several times over.\n",
+"real_world_example": "A rates desk runs a US curve steepener: it gains if 2-year yields rise by less than 10-year\nyields, and it is almost flat to a parallel shift. Risk managers call the book \"hedged\". Under\nthe SBM the two legs offset, but only at the prescribed 88.7% correlation, and in the low\nscenario only at 77.4%. The leftover is the capital charge. The desk pays for the risk that\nthe curve changes shape, which is exactly the risk it chose to take.\n",
+"mathematical_logic": {
+"intro": "Take interest rate delta (GIRR) as the example. Each currency is one bucket and the risk\nfactors are ten tenors from 3 months to 30 years. Write $s_k$ for the net sensitivity to\ntenor $k$.\n",
+"formulas": [
+{
+"latex": "WS_k = RW_k\\, s_k, \\qquad s_k = \\frac{PV01_k}{0.0001}",
+"caption": "Weighted sensitivity. The GIRR sensitivity is the value change for 1 basis point, divided by 0.0001."
+},
+{
+"latex": "K_b = \\sqrt{\\max\\Big(0,\\ \\sum_k WS_k^2 + \\sum_k\\sum_{l\\neq k}\\rho_{kl}\\,WS_k\\,WS_l\\Big)}",
+"caption": "MAR21.4(4). Aggregation inside bucket b, floored at zero."
+},
+{
+"latex": "\\rho_{kl} = \\max\\Big(e^{-0.03\\,\\frac{|T_k-T_l|}{\\min(T_k,T_l)}},\\ 40\\%\\Big)",
+"caption": "Tenor correlation on the same curve; reproduces MAR21.46 Table 2."
+},
+{
+"latex": "\\text{Delta} = \\sqrt{\\sum_b K_b^2 + \\sum_b\\sum_{c\\neq b}\\gamma_{bc}\\,S_b\\,S_c}, \\qquad S_b=\\sum_k WS_k",
+"caption": "MAR21.4(5). Aggregation across buckets; γ = 50% between currencies for GIRR (MAR21.50)."
+},
+{
+"latex": "\\rho^{high} = \\min(1.25\\,\\rho,\\,100\\%), \\qquad \\rho^{low} = \\max(2\\rho-100\\%,\\ 75\\%\\,\\rho)",
+"caption": "MAR21.6. The same shifts apply to γ."
+}
+]
+},
+"variables": [
+{
+"symbol": "s_k",
+"name": "net sensitivity",
+"meaning": "Change in value per unit move in risk factor k, after netting all instruments",
+"units": "currency"
+},
+{
+"symbol": "RW_k",
+"name": "risk weight",
+"meaning": "Prescribed shock size. GIRR runs from 1.7% at 3 months to 1.1% from 5 years on (MAR21.42)",
+"units": "%"
+},
+{
+"symbol": "\\rho_{kl}",
+"name": "intra-bucket correlation",
+"meaning": "How well two factors in the same bucket hedge each other",
+"units": "—"
+},
+{
+"symbol": "\\gamma_{bc}",
+"name": "cross-bucket correlation",
+"meaning": "How well two buckets hedge each other",
+"units": "—"
+},
+{
+"symbol": "K_b",
+"name": "bucket risk position",
+"meaning": "Capital for bucket b before combining buckets",
+"units": "currency"
+},
+{
+"symbol": "S_b",
+"name": "bucket net sum",
+"meaning": "Signed sum of weighted sensitivities; if the total turns negative it is capped between −K_b and +K_b",
+"units": "currency"
+}
+],
+"worked_example": {
+"intro": "A desk has PV01s of +25,000 at USD 2 years, −20,000 at USD 10 years and +10,000 at EUR 10\nyears. USD and EUR are specified currencies, so risk weights may be divided by √2 (MAR21.44).\n",
+"steps": [
+{
+"label": "USD 2-year weighted sensitivity",
+"math": "\\frac{25{,}000}{0.0001}\\times\\frac{1.3\\%}{\\sqrt2}",
+"result": "2,298,097"
+},
+{
+"label": "USD 10-year weighted sensitivity",
+"math": "\\frac{-20{,}000}{0.0001}\\times\\frac{1.1\\%}{\\sqrt2}",
+"result": "−1,555,635"
+},
+{
+"label": "EUR 10-year weighted sensitivity",
+"math": "\\frac{10{,}000}{0.0001}\\times\\frac{1.1\\%}{\\sqrt2}",
+"result": "777,817"
+},
+{
+"label": "Correlation between 2 and 10 years",
+"math": "e^{-0.03\\times 8/2} = 0.887",
+"result": "88.7%"
+},
+{
+"label": "USD bucket, medium scenario",
+"math": "K = \\sqrt{2{,}298{,}097^2 + 1{,}555{,}635^2 - 2(0.887)(2{,}298{,}097)(1{,}555{,}635)}",
+"result": "1,166,091"
+},
+{
+"label": "Add EUR at γ = 50%, with S_USD = 742,462 and S_EUR = 777,817",
+"math": "\\sqrt{1{,}166{,}091^2 + 777{,}817^2 + 2(0.5)(742{,}462)(777{,}817)}",
+"result": "1,594,449 (medium)"
+},
+{
+"label": "Repeat for the other two scenarios and take the largest",
+"math": "\\max(1{,}790{,}646;\\ 1{,}594{,}449;\\ 1{,}370{,}447)",
+"result": "1,790,646, set by the low scenario"
+}
+]
+},
+"related_concepts": [
+{
+"slug": "delta-risk",
+"title": "Delta risk",
+"authored": false
+},
+{
+"slug": "curvature-risk",
+"title": "Curvature risk",
+"authored": false
+},
+{
+"slug": "girr",
+"title": "General Interest Rate Risk (GIRR)",
+"authored": false
+},
+{
+"slug": "correlation-aggregation",
+"title": "Correlation aggregation",
+"authored": false
+},
+{
+"slug": "default-risk-charge",
+"title": "Default Risk Charge (DRC)",
+"authored": true
+},
+{
+"slug": "ima-capital-requirements",
+"title": "IMA capital requirements",
+"authored": true
+}
+]
+},
+"exercise": {
+"calc_id": "sbm_girr_delta",
+"title": "Find the correlation scenario that hurts",
+"description": "The defaults reproduce the worked example, a partly hedged book, and the **low** scenario binds.\nNow change USD 10y from −20,000 to **+20,000** so the book is directional: the **high** scenario\ntakes over and capital more than doubles. Low correlations punish hedges; high correlations\npunish concentration. That is why the rule tests both.\n"
+},
+"questions": [
+{
+"id": "q1",
+"stem": "A curve steepener is long one tenor and short another. Which correlation scenario usually binds?",
+"choices": [
+"High",
+"Medium",
+"Low",
+"None; the legs cancel"
+],
+"answer_index": 2,
+"rationale": "Lower correlation gives less credit for the offset between the legs, so capital rises."
+},
+{
+"id": "q2",
+"stem": "The Standardised Approach requirement is the simple sum of which three parts?",
+"choices": [
+"Delta, vega and curvature",
+"SBM, default risk charge and residual risk add-on",
+"ES, SES and DRC",
+"VaR, stressed VaR and IRC"
+],
+"answer_index": 1,
+"rationale": "MAR20.4. Delta, vega and curvature are all inside the SBM."
+},
+{
+"id": "q3",
+"stem": "A base correlation is 90%. What is it in the low scenario?",
+"choices": [
+"80%",
+"67.5%",
+"75%",
+"100%"
+],
+"answer_index": 0,
+"rationale": "max(2 × 90% − 100%, 75% × 90%) = max(80%, 67.5%) = 80%."
+},
+{
+"id": "q4",
+"stem": "Two banks hold the same positions but report different SBM delta capital. What is the most likely cause?",
+"choices": [
+"Different approved correlations",
+"Different internal VaR models",
+"Different confidence levels",
+"Different sensitivities or bucket mapping"
+],
+"answer_index": 3,
+"rationale": "Weights and correlations are prescribed, so differences come from the inputs and how they are mapped."
+}
+],
+"slug": "sensitivities-based-method",
+"path_slug": "standardised-approach",
+"regulatory_references": [
+{
+"id": "MAR21.4",
+"title": "Standardised approach: sensitivities-based method",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/21.htm",
+"chapter_code": "MAR21",
+"in_library": false,
+"note": "Weighted sensitivities, bucket and cross-bucket aggregation"
+},
+{
+"id": "MAR21.6",
+"title": "Standardised approach: sensitivities-based method",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/21.htm",
+"chapter_code": "MAR21",
+"in_library": false,
+"note": "Low, medium and high correlation scenarios"
+},
+{
+"id": "MAR21.7",
+"title": "Standardised approach: sensitivities-based method",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/21.htm",
+"chapter_code": "MAR21",
+"in_library": false,
+"note": "Largest scenario total becomes the requirement"
+},
+{
+"id": "MAR21.42",
+"title": "Standardised approach: sensitivities-based method",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/21.htm",
+"chapter_code": "MAR21",
+"in_library": false,
+"note": "GIRR delta risk weights by tenor"
+},
+{
+"id": "MAR21.46",
+"title": "Standardised approach: sensitivities-based method",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/21.htm",
+"chapter_code": "MAR21",
+"in_library": false,
+"note": "Tenor correlations, Table 2"
+},
+{
+"id": "MAR20.4",
+"title": "Standardised approach: general provisions and structure",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/20.htm",
+"chapter_code": "MAR20",
+"in_library": false,
+"note": "SBM + DRC + residual risk add-on"
+}
+]
+},
+"default-risk-charge": {
+"title": "Default Risk Charge (DRC)",
+"level": "intermediate",
+"summary": "Capital for the loss when an issuer defaults overnight, and why a short in one name is only a partial hedge for a long in another.",
+"sections": {
+"concept": "Credit spreads usually drift. Defaults jump. The **default risk charge** covers that jump:\nthe loss if an issuer you are exposed to fails suddenly. The sensitivities-based method\nhandles spread moves, and the DRC handles the **jump-to-default (JTD)** on top.\n\nFor ordinary bonds, equities and credit derivatives (non-securitisations) it takes four steps:\n\n1. **Gross JTD** for every position: what you lose, or gain, if the issuer defaults today.\n2. **Net JTD** per issuer: longs and shorts in the *same* name can offset.\n3. **Hedge benefit ratio** per bucket: shorts in *other* names give a discounted benefit.\n4. **Risk weights** by rating, then a simple sum over three buckets: corporates, sovereigns,\n   and local governments and municipalities.\n",
+"why_it_matters": "- **It separates offsetting from hedging.** Short the same issuer and the exposure can disappear.\n  Short a similar issuer and it only shrinks, because one can default without the other.\n- **Low-rated names dominate.** The weight is 0.5% for AAA, 6% for BBB, 15% for BB and 50% for\n  CCC, so a small high-yield position can outweigh a large investment-grade book.\n- **Seniority matters.** Short equity can offset a long bond in the same issuer. A short bond\n  cannot offset long equity, because equity can be wiped out while the bond still recovers.\n- **Equities are in scope.** A long share position carries default risk with a 100% loss.\n",
+"real_world_example": "A credit desk owns BB bonds of one car maker and has bought protection on a BBB competitor.\nThe trader sees a sector hedge. In a sector-wide sell-off it works. If only the car maker\ndefaults, the desk loses on the bonds and the protection on the competitor pays nothing. The\nhedge benefit ratio gives credit for the first case without pretending the second cannot happen.\n",
+"mathematical_logic": {
+"intro": "Longs lose on default and carry positive numbers. Shorts gain and carry negative numbers.\nP&L is market value minus notional, so losses already taken are not counted twice.\n",
+"formulas": [
+{
+"latex": "JTD_{long} = \\max(LGD\\times N + P\\&L,\\ 0), \\qquad JTD_{short} = \\min(LGD\\times N + P\\&L,\\ 0)",
+"caption": "MAR22.11. Gross jump-to-default."
+},
+{
+"latex": "LGD = 25\\%\\ \\text{(covered)},\\quad 75\\%\\ \\text{(senior)},\\quad 100\\%\\ \\text{(non-senior debt, equity)}",
+"caption": "MAR22.12. Prescribed loss given default."
+},
+{
+"latex": "w(M) = \\min(\\max(M,\\ 0.25),\\ 1)",
+"caption": "MAR22.15 and MAR22.18. Positions under one year are scaled down, with a three-month floor."
+},
+{
+"latex": "HBR = \\frac{\\sum netJTD_{long}}{\\sum netJTD_{long} + \\sum |netJTD_{short}|}",
+"caption": "MAR22.23. Hedge benefit ratio, computed before risk weights."
+},
+{
+"latex": "DRC_b = \\max\\Big[\\sum_{long} RW_i\\,netJTD_i - HBR\\sum_{short} RW_i\\,|netJTD_i|,\\ 0\\Big]",
+"caption": "MAR22.25. Bucket capital; buckets are then added with no offset between them (MAR22.26)."
+}
+]
+},
+"variables": [
+{
+"symbol": "N",
+"name": "notional",
+"meaning": "Face value; positive for a long exposure, negative for a short",
+"units": "currency"
+},
+{
+"symbol": "P\\&L",
+"name": "P&L already taken",
+"meaning": "Market value minus notional",
+"units": "currency"
+},
+{
+"symbol": "LGD",
+"name": "loss given default",
+"meaning": "Prescribed share of notional lost at default",
+"units": "%"
+},
+{
+"symbol": "M",
+"name": "maturity",
+"meaning": "Remaining maturity; for derivatives, that of the contract (MAR22.17)",
+"units": "years"
+},
+{
+"symbol": "HBR",
+"name": "hedge benefit ratio",
+"meaning": "Between 0 and 1; the share of the short side that counts as a hedge",
+"units": "—"
+},
+{
+"symbol": "RW_i",
+"name": "default risk weight",
+"meaning": "Set by credit quality, from 0.5% (AAA) to 100% (defaulted)",
+"units": "%"
+}
+],
+"worked_example": {
+"intro": "Long 10m face of a BB senior bond trading at 95, and short 6m of a BBB senior bond of a\n**different** issuer at par. Both mature in five years.\n",
+"steps": [
+{
+"label": "Gross JTD of the long",
+"math": "75\\%\\times 10\\text{m} + (9.5\\text{m} - 10\\text{m})",
+"result": "7.0m"
+},
+{
+"label": "Gross JTD of the short",
+"math": "75\\%\\times(-6\\text{m}) + 0",
+"result": "−4.5m"
+},
+{
+"label": "Maturity weight",
+"math": "M \\ge 1 \\Rightarrow w = 1",
+"result": "no scaling"
+},
+{
+"label": "Hedge benefit ratio",
+"math": "7.0 / (7.0 + 4.5)",
+"result": "0.609"
+},
+{
+"label": "Bucket DRC",
+"math": "15\\%\\times 7.0\\text{m} - 0.609\\times 6\\%\\times 4.5\\text{m}",
+"result": "885,652"
+},
+{
+"label": "Compare: no short at all",
+"math": "15\\%\\times 7.0\\text{m}",
+"result": "1,050,000, so the hedge saves 16%"
+},
+{
+"label": "Compare: the short is on the same issuer",
+"math": "15\\%\\times(7.0\\text{m} - 4.5\\text{m})",
+"result": "375,000, so offsetting saves 64%"
+}
+]
+},
+"related_concepts": [
+{
+"slug": "sensitivities-based-method",
+"title": "Sensitivities-Based Method (SBM)",
+"authored": true
+},
+{
+"slug": "credit-spread-risk",
+"title": "Credit spread risk",
+"authored": false
+},
+{
+"slug": "residual-risk-add-on",
+"title": "Residual Risk Add-on (RRAO)",
+"authored": false
+},
+{
+"slug": "ima-default-risk-charge",
+"title": "IMA Default Risk Charge",
+"authored": false
+},
+{
+"slug": "ima-capital-requirements",
+"title": "IMA capital requirements",
+"authored": true
+}
+]
+},
+"exercise": {
+"calc_id": "drc_nonsec",
+"title": "Offset or hedge?",
+"description": "The defaults reproduce the worked example. Tick **same issuer** and watch capital fall from\n885,652 to 375,000. Then set long seniority to **equity**, keeping the senior short: offsetting\nis refused, because a short in a bond cannot offset a long in the equity. Finally, untick same issuer and set\nthe short rating to **CCC**: the charge drops to zero, although the\nlong has not changed. Shorting a riskier name than you own flatters the hedge.\n"
+},
+"questions": [
+{
+"id": "q1",
+"stem": "A desk is long shares of a company and short its senior bond. Can the two offset in net JTD?",
+"choices": [
+"Yes, same issuer",
+"Yes, if maturities match",
+"No, the short is senior to the long",
+"Only with supervisory approval"
+],
+"answer_index": 2,
+"rationale": "MAR22.19 requires the short to have the same or lower seniority than the long."
+},
+{
+"id": "q2",
+"stem": "What does the hedge benefit ratio do?",
+"choices": [
+"Discounts the benefit of shorts in other names",
+"Scales LGD by rating",
+"Offsets corporates against sovereigns",
+"Converts capital into RWA"
+],
+"answer_index": 0,
+"rationale": "Shorts in the same bucket but different names get only partial recognition."
+},
+{
+"id": "q3",
+"stem": "A one-month position is weighted by…",
+"choices": [
+"1/12",
+"1/2",
+"1",
+"1/4"
+],
+"answer_index": 3,
+"rationale": "MAR22.18 floors the maturity weight at three months, one quarter of a year."
+},
+{
+"id": "q4",
+"stem": "Corporate DRC is 5m and sovereign DRC is 2m. Non-securitisation DRC is…",
+"choices": [
+"5m",
+"7m",
+"About 5.4m (root of squares)",
+"3m"
+],
+"answer_index": 1,
+"rationale": "MAR22.26 recognises no hedging between buckets; they are added."
+}
+],
+"slug": "default-risk-charge",
+"path_slug": "standardised-approach",
+"regulatory_references": [
+{
+"id": "MAR22.11",
+"title": "Standardised approach: default risk capital requirement",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/22.htm",
+"chapter_code": "MAR22",
+"in_library": false,
+"note": "Gross JTD formulas"
+},
+{
+"id": "MAR22.12",
+"title": "Standardised approach: default risk capital requirement",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/22.htm",
+"chapter_code": "MAR22",
+"in_library": false,
+"note": "LGD by seniority"
+},
+{
+"id": "MAR22.19",
+"title": "Standardised approach: default risk capital requirement",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/22.htm",
+"chapter_code": "MAR22",
+"in_library": false,
+"note": "Offsetting within one obligor and the seniority condition"
+},
+{
+"id": "MAR22.23",
+"title": "Standardised approach: default risk capital requirement",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/22.htm",
+"chapter_code": "MAR22",
+"in_library": false,
+"note": "Hedge benefit ratio"
+},
+{
+"id": "MAR22.24",
+"title": "Standardised approach: default risk capital requirement",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/22.htm",
+"chapter_code": "MAR22",
+"in_library": false,
+"note": "Default risk weights by credit quality"
+},
+{
+"id": "MAR22.25",
+"title": "Standardised approach: default risk capital requirement",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/22.htm",
+"chapter_code": "MAR22",
+"in_library": false,
+"note": "Bucket capital"
+}
+]
+},
 "liquidity-horizons": {
 "title": "Liquidity horizons",
 "level": "advanced",
@@ -1814,7 +2313,7 @@
 {
 "slug": "rfet",
 "title": "Risk Factor Eligibility Test (RFET)",
-"authored": false
+"authored": true
 },
 {
 "slug": "ima-expected-shortfall",
@@ -1904,6 +2403,925 @@
 "chapter_code": "MAR33",
 "in_library": true,
 "note": "NMRFs: minimum 20-day horizon in SES"
+}
+]
+},
+"rfet": {
+"title": "Risk Factor Eligibility Test (RFET)",
+"level": "advanced",
+"summary": "Whether a risk factor has enough real prices to stay in the Expected Shortfall model, and what it costs when it does not.",
+"sections": {
+"concept": "An internal model is only as good as the prices behind it. The **risk factor eligibility test**\nasks a blunt question of every risk factor: does this thing actually trade?\n\nThe test counts **real price observations** over a year, at most one per day. A factor passes\nin either of two ways:\n\n- at least **24** observations in the year, **and** no 90-day period with fewer than **four**; or\n- at least **100** observations in the year.\n\nFactors that pass can be **modellable** and enter Expected Shortfall. Factors that fail are\n**non-modellable (NMRFs)** and are capitalised one by one through the stress scenario measure, SES.\n",
+"why_it_matters": "- **Failing is expensive.** NMRFs leave the diversified ES model. Each gets its own stress loss\n  with a horizon of at least 20 days (MAR33.16), and little diversification is recognised.\n- **Gaps count, not just totals.** A factor with 60 observations bunched into spring and autumn\n  can fail because one quiet summer breaks the 90-day rule.\n- **What counts as \"real\" is strict.** The bank's own trades, verifiable trades between other\n  arm's-length parties, and committed quotes qualify. Collateral valuations do not (MAR31.12).\n- **It is a data control as much as a model test.** The evidence is trade records, vendor audit\n  reports and mapping documents, so weak lineage fails the test even when the market is active.\n",
+"real_world_example": "A bank models a ten-year spread for a mid-sized industrial issuer. The bond trades often after\nresults and hardly at all in the summer. Forty trades in the year clear the count of 24, but a\ntwo-month silence leaves one 90-day window with three observations, so the factor is\nnon-modellable. A common response is to model a liquid sector spread, which passes, and\ncapitalise only the gap between the issuer and the sector as an NMRF (MAR31.13, footnote 3).\n",
+"mathematical_logic": {
+"intro": "Let $D$ be the set of days in the past year with at least one real price. Two or more prices\non the same day count once.\n",
+"formulas": [
+{
+"latex": "|D| \\ge 24 \\quad\\text{and}\\quad \\min_{s}\\ \\#\\{d\\in D:\\ s\\le d < s+90\\} \\ge 4",
+"caption": "Criterion 1, count and spacing (MAR31.13(1))."
+},
+{
+"latex": "|D| \\ge 100",
+"caption": "Criterion 2, count alone (MAR31.13(2))."
+},
+{
+"latex": "\\text{passes} = \\text{criterion 1} \\ \\lor\\ \\text{criterion 2}",
+"caption": "Either is enough. Passing is necessary for modellability, not sufficient (MAR31.12, MAR31.25)."
+}
+]
+},
+"variables": [
+{
+"symbol": "D",
+"name": "observation days",
+"meaning": "Distinct days with a real price that is representative of the factor",
+"units": "days"
+},
+{
+"symbol": "s",
+"name": "window start",
+"meaning": "First day of a 90-day period; every possible start is checked",
+"units": "day"
+},
+{
+"symbol": "|D|",
+"name": "observation count",
+"meaning": "Number of distinct observation days in 12 months",
+"units": "count"
+}
+],
+"worked_example": {
+"intro": "A credit spread has 40 real prices in the year, evenly spread except for a 60-day silence\nfrom day 150.\n",
+"steps": [
+{
+"label": "Count",
+"math": "|D| = 40 \\ge 24",
+"result": "count is fine"
+},
+{
+"label": "Typical spacing outside the gap",
+"math": "(365-60)/40 \\approx 7.6\\ \\text{days}",
+"result": "one price every 7 or 8 days"
+},
+{
+"label": "Worst 90-day window: 60 silent days leave 30 active ones",
+"math": "30 / 7.6 \\approx 3.9",
+"result": "as few as 3 observations"
+},
+{
+"label": "Criterion 1",
+"math": "3 < 4",
+"result": "fails"
+},
+{
+"label": "Criterion 2",
+"math": "40 < 100",
+"result": "fails"
+},
+{
+"label": "Outcome",
+"result": "NMRF: the factor leaves ES and is capitalised through SES"
+}
+]
+},
+"related_concepts": [
+{
+"slug": "modellable-risk-factors",
+"title": "Modellable Risk Factors (MRF)",
+"authored": false
+},
+{
+"slug": "non-modellable-risk-factors",
+"title": "Non-Modellable Risk Factors (NMRF)",
+"authored": false
+},
+{
+"slug": "ses",
+"title": "Stress Scenario Risk Measure (SES)",
+"authored": false
+},
+{
+"slug": "liquidity-horizons",
+"title": "Liquidity horizons",
+"authored": true
+},
+{
+"slug": "expected-shortfall",
+"title": "Expected Shortfall (ES)",
+"authored": true
+},
+{
+"slug": "pla-test",
+"title": "P&L Attribution Test (PLA)",
+"authored": true
+}
+]
+},
+"exercise": {
+"calc_id": "rfet_check",
+"title": "How long a silence can a risk factor survive?",
+"description": "The defaults fail with 40 observations and a 60-day gap. Shorten the gap to **55** days and the\nfactor passes. Put it back to 60 and raise observations to **50**: it passes again. Now try\n**100** observations with a **120-day** gap: it passes through the second criterion, even though\nnothing traded for four months. That is a known soft spot in the rule and worth challenging.\n"
+},
+"questions": [
+{
+"id": "q1",
+"stem": "A factor has 60 observations, but one 90-day period contains only two. It…",
+"choices": [
+"Passes, because 60 is above 24",
+"Passes if the supervisor agrees",
+"Fails both criteria",
+"Passes the second criterion"
+],
+"answer_index": 2,
+"rationale": "The spacing condition breaks criterion 1, and 60 is below the 100 needed for criterion 2."
+},
+{
+"id": "q2",
+"stem": "Which does NOT count as a real price?",
+"choices": [
+"A collateral valuation",
+"The bank's own trade",
+"A verifiable trade between two other firms",
+"A committed quote collected through a vendor"
+],
+"answer_index": 0,
+"rationale": "MAR31.12 excludes collateral reconciliations and valuations."
+},
+{
+"id": "q3",
+"stem": "Five trades in the same factor on one day count as…",
+"choices": [
+"Five observations",
+"Zero",
+"Depends on trade size",
+"One observation"
+],
+"answer_index": 3,
+"rationale": "At most one observation per day is counted."
+},
+{
+"id": "q4",
+"stem": "A factor passes the RFET. Is it modellable?",
+"choices": [
+"Always",
+"Only if its data also meet the MAR31.26 principles",
+"Only if its liquidity horizon is 10 days",
+"Only for the next month"
+],
+"answer_index": 1,
+"rationale": "The RFET is a necessary condition; the data used in the model must also be accurate and representative."
+}
+],
+"slug": "rfet",
+"path_slug": "internal-models-approach",
+"regulatory_references": [
+{
+"id": "MAR31.12",
+"title": "Internal models approach: model requirements",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/31.htm",
+"chapter_code": "MAR31",
+"in_library": false,
+"note": "What qualifies as a real price"
+},
+{
+"id": "MAR31.13",
+"title": "Internal models approach: model requirements",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/31.htm",
+"chapter_code": "MAR31",
+"in_library": false,
+"note": "The two observation criteria, run quarterly"
+},
+{
+"id": "MAR31.16",
+"title": "Internal models approach: model requirements",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/31.htm",
+"chapter_code": "MAR31",
+"in_library": false,
+"note": "Bucketing approaches for curves and surfaces"
+},
+{
+"id": "MAR31.26",
+"title": "Internal models approach: model requirements",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/31.htm",
+"chapter_code": "MAR31",
+"in_library": false,
+"note": "Seven principles that apply beyond the count"
+},
+{
+"id": "MAR33.16",
+"title": "Non-modellable risk factors capitalised with stress scenarios (SES)",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/33.htm#paragraph_MAR33_16",
+"chapter_code": "MAR33",
+"in_library": true,
+"note": "How a failing factor is capitalised"
+}
+]
+},
+"backtesting": {
+"title": "Backtesting",
+"level": "advanced",
+"summary": "Counting the days losses beat VaR, what 250 days can and cannot prove, and how the count feeds straight into capital.",
+"sections": {
+"concept": "**Backtesting** checks a risk model against what happened. If a 99% one-day VaR is right, losses\nshould exceed it on about 1 day in 100, or 2 to 3 days in a 250-day year. Each such day is an\n**exception**.\n\nFRTB runs the check on two levels:\n\n- **Bank-wide**, at 99%. The exception count sets the capital multiplier.\n- **Desk by desk**, at 97.5% and 99%. Too many exceptions and the desk loses the internal model.\n\nEach level compares VaR with two P&L figures: **actual P&L**, which includes the day's trading,\nand **hypothetical P&L**, which revalues yesterday's closing positions with today's market data. The two are counted\nseparately and the worse count applies.\n",
+"why_it_matters": "- **It moves capital directly.** Six bank-wide exceptions lift the multiplier from 1.50 to 1.76,\n  about 17% more on the averaged part of the charge.\n- **It is VaR, although capital is ES.** One day's loss is above or below a quantile, which is\n  easy to test. An average of tail losses is much harder to test on one year of data.\n- **The two P&Ls tell different stories.** Exceptions only in hypothetical P&L point to the model.\n  Exceptions only in actual P&L point to intraday trading or how P&L is recorded.\n- **Missing data counts against you.** A day without P&L or VaR is an outlier (MAR32.5).\n- **Too few exceptions is also a finding.** Zero every year suggests an over-conservative VaR,\n  which makes limits meaningless.\n",
+"real_world_example": "A bank enters a volatile quarter with VaR calibrated on two calm years. Losses exceed VaR on\nfour days in three weeks. Taken one at a time, each has an explanation: a central bank surprise,\na commodity spike. Together they say VaR reacts too slowly. With two earlier exceptions the\ncount reaches six, the bank enters the amber zone and the multiplier rises to 1.76. Clustering\nis the clue here, more than the count.\n",
+"mathematical_logic": {
+"intro": "If the model is right and days are independent, the number of exceptions $X$ in 250 days\nfollows a binomial distribution. The zones trade off two errors: punishing a good model and\npassing a bad one.\n",
+"formulas": [
+{
+"latex": "X \\sim \\mathrm{Bin}(250,\\ 0.01), \\qquad E[X] = 2.5",
+"caption": "Exceptions if the 99% VaR is correct."
+},
+{
+"latex": "P(X \\ge 5) = 1 - \\sum_{i=0}^{4}\\binom{250}{i}0.01^i\\,0.99^{250-i} \\approx 10.8\\%",
+"caption": "False alarm. A perfect model still leaves the green zone about one year in nine."
+},
+{
+"latex": "P(X \\le 4 \\mid \\text{coverage } 98\\%) \\approx 43.9\\%",
+"caption": "Missed detection. A model with twice the intended exceptions stays green almost half the time."
+},
+{
+"latex": "m_c = 1.50\\ (0\\text{–}4),\\ \\ 1.70,\\,1.76,\\,1.83,\\,1.88,\\,1.92\\ (5\\text{–}9),\\ \\ 2.00\\ (10+)",
+"caption": "MAR32.9 Table 1. Bank-wide multiplier by exception count."
+}
+]
+},
+"variables": [
+{
+"symbol": "X",
+"name": "exceptions",
+"meaning": "Days in the last 250 when the loss exceeded VaR",
+"units": "days"
+},
+{
+"symbol": "\\mathrm{APL}",
+"name": "actual P&L",
+"meaning": "Includes intraday and new trades; excludes fees and commissions",
+"units": "currency"
+},
+{
+"symbol": "\\mathrm{HPL}",
+"name": "hypothetical P&L",
+"meaning": "Yesterday's end-of-day positions revalued with today's market data",
+"units": "currency"
+},
+{
+"symbol": "m_c",
+"name": "multiplier",
+"meaning": "Scales the 60-day average of IMCC (MAR33.41)",
+"units": "—"
+}
+],
+"worked_example": {
+"intro": "Over 250 days a bank records 6 exceptions on actual P&L and 4 on hypothetical P&L. One of its\ndesks shows 9 exceptions at 99% and 14 at 97.5%.\n",
+"steps": [
+{
+"label": "Governing bank-wide count",
+"math": "\\max(6,\\ 4)",
+"result": "6"
+},
+{
+"label": "Zone and multiplier",
+"result": "amber, 1.76"
+},
+{
+"label": "How surprising is 6 or more for a correct model?",
+"math": "P(X\\ge 6)",
+"result": "4.1%"
+},
+{
+"label": "Effect on the averaged IMCC term",
+"math": "1.76/1.50 - 1",
+"result": "+17.3%"
+},
+{
+"label": "Desk test at 99%",
+"math": "9 \\le 12",
+"result": "within the limit"
+},
+{
+"label": "Desk test at 97.5%",
+"math": "14 \\le 30",
+"result": "within the limit; the desk stays in the IMA"
+}
+]
+},
+"related_concepts": [
+{
+"slug": "value-at-risk",
+"title": "Value at Risk (VaR)",
+"authored": true
+},
+{
+"slug": "pla-test",
+"title": "P&L Attribution Test (PLA)",
+"authored": true
+},
+{
+"slug": "traffic-light-zones",
+"title": "Traffic light zones",
+"authored": false
+},
+{
+"slug": "hypothetical-pnl",
+"title": "Hypothetical P&L",
+"authored": false
+},
+{
+"slug": "model-exceptions",
+"title": "Model exceptions",
+"authored": false
+},
+{
+"slug": "ima-capital-requirements",
+"title": "IMA capital requirements",
+"authored": true
+}
+]
+},
+"exercise": {
+"calc_id": "backtest_traffic_light",
+"title": "Good model or lucky model?",
+"description": "Move **true coverage** and watch *bad model stays green*. At 98% a model that produces twice the\nintended exceptions still passes 44% of the time; at 97% it passes about 13%. Then set desk\nexceptions at 99% to **13** and the desk loses its internal model. A green light shows no\nevidence of a problem in 250 days. It does not show that the model is right.\n"
+},
+"questions": [
+{
+"id": "q1",
+"stem": "Actual P&L gives 3 exceptions and hypothetical P&L gives 7. Which count applies bank-wide?",
+"choices": [
+"3",
+"10",
+"5",
+"7"
+],
+"answer_index": 3,
+"rationale": "The two are counted separately and the higher one governs (MAR32.5)."
+},
+{
+"id": "q2",
+"stem": "A correct 99% VaR model leaves the green zone in roughly…",
+"choices": [
+"1 year in 100",
+"1 year in 9",
+"1 year in 2",
+"It never does"
+],
+"answer_index": 1,
+"rationale": "P(5 or more exceptions in 250 days) is about 10.8%."
+},
+{
+"id": "q3",
+"stem": "All exceptions appear in actual P&L and none in hypothetical P&L. Where do you look first?",
+"choices": [
+"Intraday trading and P&L recording",
+"The VaR confidence level",
+"Risk factor coverage in the model",
+"The liquidity horizons"
+],
+"answer_index": 0,
+"rationale": "Hypothetical P&L holds positions fixed, so the difference comes from trading during the day or from bookings."
+},
+{
+"id": "q4",
+"stem": "A desk has 13 exceptions at the 99th percentile in 12 months. What happens?",
+"choices": [
+"The multiplier rises to 2.00",
+"Nothing until 30",
+"The desk moves to the standardised approach",
+"A PLA surcharge is added"
+],
+"answer_index": 2,
+"rationale": "More than 12 exceptions at 99% makes the whole desk ineligible for the IMA (MAR32.19)."
+}
+],
+"slug": "backtesting",
+"path_slug": "model-validation-and-monitoring",
+"regulatory_references": [
+{
+"id": "MAR32.5",
+"title": "Internal models approach: backtesting and P&L attribution test requirements",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/32.htm",
+"chapter_code": "MAR32",
+"in_library": false,
+"note": "Exceptions, separate APL and HPL counts, missing data"
+},
+{
+"id": "MAR32.9",
+"title": "Internal models approach: backtesting and P&L attribution test requirements",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/32.htm",
+"chapter_code": "MAR32",
+"in_library": false,
+"note": "Zones and multipliers, Table 1"
+},
+{
+"id": "MAR32.12",
+"title": "Internal models approach: backtesting and P&L attribution test requirements",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/32.htm",
+"chapter_code": "MAR32",
+"in_library": false,
+"note": "Document and explain every exception"
+},
+{
+"id": "MAR32.19",
+"title": "Internal models approach: backtesting and P&L attribution test requirements",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/32.htm",
+"chapter_code": "MAR32",
+"in_library": false,
+"note": "Desk limits: 12 at 99%, 30 at 97.5%"
+},
+{
+"id": "MAR33.42",
+"title": "Internal models approach: capital requirements calculation",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/33.htm",
+"chapter_code": "MAR33",
+"in_library": false,
+"note": "Multiplier in the capital formula"
+}
+]
+},
+"pla-test": {
+"title": "P&L Attribution Test (PLA)",
+"level": "advanced",
+"summary": "Does the risk model see the same P&L as the front office? Two statistics decide whether a desk may keep its internal model.",
+"sections": {
+"concept": "Banks usually price trades with one system and measure risk with another. The risk system takes\nshortcuts: fewer curve points, proxies, simpler pricing. The **P&L attribution test** checks\nwhether those shortcuts matter.\n\nFor each desk it compares two daily series over 250 days:\n\n- **Hypothetical P&L (HPL)**: yesterday's positions revalued by the front-office models.\n- **Risk-theoretical P&L (RTPL)**: the same positions revalued by the risk model's engine, using\n  only the risk factors in that model.\n\nTwo statistics are computed. **Spearman correlation** asks whether good and bad days line up.\nThe **Kolmogorov-Smirnov (KS)** distance asks whether the two sets of P&L have the same shape.\nThe weaker result puts the desk in the green, amber or red zone.\n",
+"why_it_matters": "- **It decides desk by desk.** Red means the standardised approach. Amber means a capital\n  surcharge. Only green has no consequence.\n- **It catches what backtesting misses.** A model can have few exceptions simply because VaR is\n  too high. PLA asks whether it moves for the right reasons.\n- **Well-hedged desks struggle.** When hedges cancel most of the P&L, what remains is small basis\n  risk, which is exactly what risk models simplify. A low-risk desk can fail more easily than a\n  directional one.\n- **The two metrics point to different faults.** Low correlation suggests missing risk factors or\n  timing gaps. High KS suggests risk that is systematically too large or too small.\n",
+"real_world_example": "A swaptions desk uses a full volatility surface in the front office and a coarser grid in the\nrisk model. On most days both agree. When the wings of the surface move, HPL shows it and RTPL\ndoes not. Correlation falls to 0.77, the desk lands in amber and capital rises. The usual first\nsuspects are data timing (closing prices taken at different hours) and missing risk factors, in\nthat order, because timing is cheaper to fix.\n",
+"mathematical_logic": {
+"intro": "Rank each series from 1 (worst day) to 250 (best day) and write $R$ for the ranks. $F$ is the\nempirical distribution: the share of days at or below a value.\n",
+"formulas": [
+{
+"latex": "\\rho_S = \\frac{\\mathrm{cov}(R_{HPL},\\ R_{RTPL})}{\\sigma_{R_{HPL}}\\ \\sigma_{R_{RTPL}}}",
+"caption": "MAR32.36 to MAR32.38. Spearman correlation, the ordinary correlation of the ranks."
+},
+{
+"latex": "KS = \\max_x\\ \\big|F_{HPL}(x) - F_{RTPL}(x)\\big|",
+"caption": "MAR32.39 to MAR32.41. Largest gap between the two distributions."
+},
+{
+"latex": "\\text{Green: } \\rho_S > 0.80 \\ \\text{and}\\ KS < 0.09",
+"caption": "MAR32.42. Both conditions are needed."
+},
+{
+"latex": "\\text{Red: } \\rho_S < 0.70 \\ \\text{or}\\ KS > 0.12",
+"caption": "MAR32.42. Either one is enough. Everything else is amber."
+}
+]
+},
+"variables": [
+{
+"symbol": "\\mathrm{HPL}",
+"name": "hypothetical P&L",
+"meaning": "Front-office revaluation of yesterday's positions; must match the HPL used in backtesting",
+"units": "currency"
+},
+{
+"symbol": "\\mathrm{RTPL}",
+"name": "risk-theoretical P&L",
+"meaning": "Risk-engine revaluation, including non-modellable factors in the desk's model",
+"units": "currency"
+},
+{
+"symbol": "\\rho_S",
+"name": "Spearman correlation",
+"meaning": "Do the two series rank the days the same way?",
+"units": "—"
+},
+{
+"symbol": "KS",
+"name": "Kolmogorov-Smirnov distance",
+"meaning": "Do the two series have the same distribution? Smaller is better",
+"units": "—"
+}
+],
+"worked_example": {
+"intro": "The simulator builds 250 days of HPL and distorts RTPL in one way at a time. All other\nsettings stay at their defaults (30% unexplained noise, seed 7).\n",
+"steps": [
+{
+"label": "Mild noise, correct size",
+"math": "\\rho_S = 0.947,\\quad KS = 0.032",
+"result": "green"
+},
+{
+"label": "More unexplained P&L (0.75)",
+"math": "\\rho_S = 0.773,\\quad KS = 0.036",
+"result": "amber; only correlation reacts"
+},
+{
+"label": "Unexplained P&L as large as HPL (1.0)",
+"math": "\\rho_S = 0.673,\\quad KS = 0.032",
+"result": "red on correlation"
+},
+{
+"label": "Risk understated by 30% (volatility ratio 0.7)",
+"math": "\\rho_S = 0.947,\\quad KS = 0.132",
+"result": "red on KS; correlation does not move"
+}
+]
+},
+"related_concepts": [
+{
+"slug": "backtesting",
+"title": "Backtesting",
+"authored": true
+},
+{
+"slug": "hypothetical-pnl",
+"title": "Hypothetical P&L",
+"authored": false
+},
+{
+"slug": "risk-theoretical-pnl",
+"title": "Risk-Theoretical P&L",
+"authored": false
+},
+{
+"slug": "traffic-light-zones",
+"title": "Traffic light zones",
+"authored": false
+},
+{
+"slug": "rfet",
+"title": "Risk Factor Eligibility Test (RFET)",
+"authored": true
+},
+{
+"slug": "ima-capital-requirements",
+"title": "IMA capital requirements",
+"authored": true
+}
+]
+},
+"exercise": {
+"calc_id": "pla_test",
+"title": "Break the risk model three ways",
+"description": "Raise **unexplained** and only Spearman reacts. Reset, lower **vol ratio** to 0.7 and only KS\nreacts: the ranking of days is untouched, but the model shows too little risk. Reset and add a\n**bias** of 0.2, a constant daily difference such as unmatched carry, and KS reacts again. Now\nchange the **seed** near a threshold: the same model can switch zone by luck alone.\n"
+},
+"questions": [
+{
+"id": "q1",
+"stem": "Spearman is 0.95 and KS is 0.13. Which zone?",
+"choices": [
+"Green",
+"Red",
+"Amber",
+"Not enough data"
+],
+"answer_index": 1,
+"rationale": "KS above 0.12 is enough for red, whatever the correlation."
+},
+{
+"id": "q2",
+"stem": "A risk model captures the right factors but shows only 60% of the true volatility. Which metric catches it?",
+"choices": [
+"Spearman",
+"Both equally",
+"KS",
+"Neither"
+],
+"answer_index": 2,
+"rationale": "Scaling does not change the ranking of days, so Spearman is blind to it; the distribution is narrower, so KS rises."
+},
+{
+"id": "q3",
+"stem": "Why can a well-hedged desk fail more easily than a directional one?",
+"choices": [
+"Its remaining P&L is mostly the basis risk that models simplify",
+"It has more exceptions",
+"Its liquidity horizons are longer",
+"Hedged desks need higher thresholds"
+],
+"answer_index": 0,
+"rationale": "Once hedges cancel the main moves, small modelling differences make up most of what is left."
+},
+{
+"id": "q4",
+"stem": "A red-zone desk wants to return to the IMA. It needs…",
+"choices": [
+"One green month",
+"A higher multiplier",
+"A new desk head",
+"A green PLA result and satisfactory backtesting over the past 12 months"
+],
+"answer_index": 3,
+"rationale": "MAR32.43 sets both conditions."
+}
+],
+"slug": "pla-test",
+"path_slug": "model-validation-and-monitoring",
+"regulatory_references": [
+{
+"id": "MAR32.22",
+"title": "Internal models approach: backtesting and P&L attribution test requirements",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/32.htm",
+"chapter_code": "MAR32",
+"in_library": false,
+"note": "What RTPL must and must not include"
+},
+{
+"id": "MAR32.25",
+"title": "Internal models approach: backtesting and P&L attribution test requirements",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/32.htm",
+"chapter_code": "MAR32",
+"in_library": false,
+"note": "Definition of HPL"
+},
+{
+"id": "MAR32.30",
+"title": "Internal models approach: backtesting and P&L attribution test requirements",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/32.htm",
+"chapter_code": "MAR32",
+"in_library": false,
+"note": "When input data may be aligned"
+},
+{
+"id": "MAR32.42",
+"title": "Internal models approach: backtesting and P&L attribution test requirements",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/32.htm",
+"chapter_code": "MAR32",
+"in_library": false,
+"note": "Zones and thresholds, Table 2"
+},
+{
+"id": "MAR32.43",
+"title": "Internal models approach: backtesting and P&L attribution test requirements",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/32.htm",
+"chapter_code": "MAR32",
+"in_library": false,
+"note": "Red zone and the way back"
+},
+{
+"id": "MAR33.45",
+"title": "Internal models approach: capital requirements calculation",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/33.htm",
+"chapter_code": "MAR33",
+"in_library": false,
+"note": "Surcharge for amber desks"
+}
+]
+},
+"ima-capital-requirements": {
+"title": "IMA capital requirements",
+"level": "advanced",
+"summary": "Putting the internal-model pieces together, from ES and SES through multiplier, default risk and surcharge to one capital number and RWA.",
+"sections": {
+"concept": "The Internal Models Approach produces several numbers. This topic is about how they become one.\n\n- **IMCC**: stressed, liquidity-adjusted Expected Shortfall for modellable risk factors.\n- **SES**: stress losses for non-modellable risk factors.\n- **DRC**: default risk from an internal model, at 99.9% over one year.\n- **Multiplier**: 1.5, rising to 2.0 when backtesting goes badly.\n- **PLA surcharge**: an extra charge when any approved desk is in the amber zone.\n- **C_U**: the standardised charge for desks that are not allowed to use the model.\n\nThe total is then compared with what the bank would owe under the Standardised Approach.\nMultiply by 12.5 and you have risk-weighted assets.\n",
+"why_it_matters": "- **It shows where model quality costs money.** Backtesting feeds the multiplier, PLA feeds the\n  surcharge, the RFET feeds SES. A control weakness has a price that can be read off the formula.\n- **The average usually governs.** The multiplier applies to the 60-day average, so on most days\n  1.5 times the average is larger than the latest figure. Cutting risk today lowers capital slowly.\n- **SA is built into the formula.** It sets the size of the surcharge and limits its impact, so\n  errors in SA flow into model capital too.\n- **Internal models are not always cheaper.** With high SES, exceptions and amber desks, the gap\n  to SA can close completely.\n",
+"real_world_example": "A bank's capital rises by almost 8m in a quarter although trading risk is unchanged. The\nbreakdown explains it: two late exceptions took the count from 4 to 6, so the multiplier moved\nfrom 1.50 to 1.76. On an average IMCC of 36m that adds 9.4m to C_A. The amber surcharge falls by\n1.6m, because it is based on the gap between SA and IMA, and that gap has narrowed. Net effect:\n7.8m. Nobody took more risk; the model did a worse job of measuring it.\n",
+"mathematical_logic": {
+"intro": "Subscripts: *t−1* is the latest figure, *avg* the 60-day average. *G,A* means approved desks in\nthe PLA green or amber zone, and *A* means amber desks only.\n",
+"formulas": [
+{
+"latex": "C_A = \\max\\{\\,IMCC_{t-1} + SES_{t-1}\\,;\\ \\ m_c\\cdot IMCC_{avg} + SES_{avg}\\,\\}",
+"caption": "MAR33.41. The multiplier applies to IMCC, not to SES."
+},
+{
+"latex": "DRC = \\max\\{\\,DRC_{t-1}\\,;\\ DRC_{\\text{12-week avg}}\\,\\}, \\qquad IMA_{G,A} = C_A + DRC",
+"caption": "MAR33.22 and MAR33.43."
+},
+{
+"latex": "\\text{Surcharge} = k\\cdot\\max\\{0,\\ SA_{G,A} - IMA_{G,A}\\}, \\qquad k = 0.5\\times\\frac{\\sum_{i\\in A} SA_i}{\\sum_{i\\in G,A} SA_i}",
+"caption": "MAR33.45. If every approved desk is amber, half of the benefit over SA is lost."
+},
+{
+"latex": "ACR_{total} = \\min\\{IMA_{G,A} + \\text{Surcharge} + C_U;\\ SA_{\\text{all desks}}\\} + \\max\\{0;\\ IMA_{G,A} - SA_{G,A}\\}",
+"caption": "MAR33.43. Total market risk capital."
+},
+{
+"latex": "RWA = 12.5 \\times ACR_{total}",
+"caption": "MAR33.46."
+}
+]
+},
+"variables": [
+{
+"symbol": "IMCC",
+"name": "modellable capital",
+"meaning": "Half diversified and half undiversified stressed ES (MAR33.15)",
+"units": "currency"
+},
+{
+"symbol": "SES",
+"name": "non-modellable capital",
+"meaning": "Aggregate stress loss for NMRFs",
+"units": "currency"
+},
+{
+"symbol": "m_c",
+"name": "multiplier",
+"meaning": "1.5 plus a backtesting add-on of 0 to 0.5 (MAR33.42)",
+"units": "—"
+},
+{
+"symbol": "C_U",
+"name": "capital of ineligible desks",
+"meaning": "Standardised charge for desks out of scope or failed (MAR33.40)",
+"units": "currency"
+},
+{
+"symbol": "SA_{G,A}",
+"name": "SA of approved desks",
+"meaning": "What the approved desks would owe under the Standardised Approach",
+"units": "currency"
+},
+{
+"symbol": "k",
+"name": "surcharge factor",
+"meaning": "Between 0 and 0.5, depending on how much of the approved book is amber",
+"units": "—"
+}
+],
+"worked_example": {
+"intro": "Figures in millions. Latest IMCC 40 and SES 10; averages 36 and 9; six exceptions. DRC is 12\nnow and 14 on average. SA is 80 for green desks, 40 for amber desks and 25 for ineligible desks.\n",
+"steps": [
+{
+"label": "Multiplier for six exceptions",
+"result": "1.76"
+},
+{
+"label": "C_A",
+"math": "\\max\\{40+10;\\ 1.76\\times 36 + 9\\} = \\max\\{50;\\ 72.36\\}",
+"result": "72.36"
+},
+{
+"label": "Add default risk",
+"math": "72.36 + \\max\\{12;\\ 14\\}",
+"result": "86.36"
+},
+{
+"label": "Surcharge factor",
+"math": "k = 0.5\\times 40/(80+40)",
+"result": "0.1667"
+},
+{
+"label": "Surcharge",
+"math": "0.1667\\times(120 - 86.36)",
+"result": "5.61"
+},
+{
+"label": "Total capital",
+"math": "\\min\\{86.36+5.61+25;\\ 145\\} + 0",
+"result": "116.97"
+},
+{
+"label": "Risk-weighted assets",
+"math": "12.5\\times 116.97",
+"result": "1,462.1"
+},
+{
+"label": "Compare with SA for all desks",
+"math": "1 - 116.97/145",
+"result": "19% lower than SA"
+}
+]
+},
+"related_concepts": [
+{
+"slug": "ima-expected-shortfall",
+"title": "Expected Shortfall under the IMA",
+"authored": false
+},
+{
+"slug": "backtesting",
+"title": "Backtesting",
+"authored": true
+},
+{
+"slug": "pla-test",
+"title": "P&L Attribution Test (PLA)",
+"authored": true
+},
+{
+"slug": "rfet",
+"title": "Risk Factor Eligibility Test (RFET)",
+"authored": true
+},
+{
+"slug": "default-risk-charge",
+"title": "Default Risk Charge (DRC)",
+"authored": true
+},
+{
+"slug": "risk-weighted-assets",
+"title": "Risk-weighted assets",
+"authored": false
+}
+]
+},
+"exercise": {
+"calc_id": "ima_capital",
+"title": "What does a weak model cost?",
+"description": "Start from the worked example. Set exceptions to **0** and capital falls by 7.8m. Set them back\nto 6, then move all of the 80m from SA green to SA amber: the surcharge triples. Finally raise\naverage IMCC to **80m**: model capital now exceeds SA and the last term of the formula switches\non, so the bank pays more than under SA. The formula does not cap model capital at SA.\n"
+},
+"questions": [
+{
+"id": "q1",
+"stem": "Risk was cut sharply yesterday. Why does C_A barely move?",
+"choices": [
+"SES cannot fall",
+"The 60-day average times the multiplier governs",
+"The multiplier rises when risk falls",
+"DRC offsets the change"
+],
+"answer_index": 1,
+"rationale": "MAR33.41 takes the larger of the latest figure and the multiplied average."
+},
+{
+"id": "q2",
+"stem": "The backtesting multiplier applies to…",
+"choices": [
+"IMCC and SES",
+"The whole capital requirement",
+"DRC only",
+"The average IMCC only"
+],
+"answer_index": 3,
+"rationale": "In MAR33.41 the multiplier sits on the average IMCC; average SES is added without it."
+},
+{
+"id": "q3",
+"stem": "Every approved desk is in the amber zone. What share of the benefit over SA is lost?",
+"choices": [
+"50%",
+"100%",
+"12.5%",
+"None"
+],
+"answer_index": 0,
+"rationale": "k is then 0.5, and the surcharge is k times the gap between SA and IMA."
+},
+{
+"id": "q4",
+"stem": "Total market risk capital is 80m. Market risk RWA is…",
+"choices": [
+"640m",
+"80m",
+"1,000m",
+"6.4m"
+],
+"answer_index": 2,
+"rationale": "80m × 12.5 = 1,000m (MAR33.46)."
+}
+],
+"slug": "ima-capital-requirements",
+"path_slug": "capital-calculation-and-reporting",
+"regulatory_references": [
+{
+"id": "MAR33.41",
+"title": "Internal models approach: capital requirements calculation",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/33.htm",
+"chapter_code": "MAR33",
+"in_library": false,
+"note": "C_A for approved desks"
+},
+{
+"id": "MAR33.42",
+"title": "Internal models approach: capital requirements calculation",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/33.htm",
+"chapter_code": "MAR33",
+"in_library": false,
+"note": "Multiplier and backtesting add-on"
+},
+{
+"id": "MAR33.43",
+"title": "Internal models approach: capital requirements calculation",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/33.htm",
+"chapter_code": "MAR33",
+"in_library": false,
+"note": "Total capital requirement"
+},
+{
+"id": "MAR33.45",
+"title": "Internal models approach: capital requirements calculation",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/33.htm",
+"chapter_code": "MAR33",
+"in_library": false,
+"note": "PLA surcharge"
+},
+{
+"id": "MAR33.46",
+"title": "Internal models approach: capital requirements calculation",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/33.htm",
+"chapter_code": "MAR33",
+"in_library": false,
+"note": "Conversion to RWA"
+},
+{
+"id": "MAR33.15",
+"title": "IMCC — weighted average of constrained and unconstrained ES (ρ = 0.5)",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/33.htm#paragraph_MAR33_15",
+"chapter_code": "MAR33",
+"in_library": true,
+"note": "IMCC"
+},
+{
+"id": "MAR33.22",
+"title": "IMA default risk charge — greater of 12-week average and latest measure",
+"url": "https://www.bis.org/basel_framework/chapter/MAR/33.htm#paragraph_MAR33_22",
+"chapter_code": "MAR33",
+"in_library": true,
+"note": "DRC averaging"
 }
 ]
 }
@@ -3125,6 +4543,78 @@
 "kind": "calculation",
 "label": "FX option pricer (Garman–Kohlhagen)",
 "href": "/calc/fx_option_gk"
+},
+{
+"id": "topic:sensitivities-based-method",
+"kind": "module",
+"label": "Sensitivities-Based Method (SBM)",
+"href": "/learn/sensitivities-based-method"
+},
+{
+"id": "calc:sbm_girr_delta",
+"kind": "calculation",
+"label": "SBM delta capital for interest rate risk (MAR21)",
+"href": "/calc/sbm_girr_delta"
+},
+{
+"id": "topic:default-risk-charge",
+"kind": "module",
+"label": "Default Risk Charge (DRC)",
+"href": "/learn/default-risk-charge"
+},
+{
+"id": "calc:drc_nonsec",
+"kind": "calculation",
+"label": "Default risk charge: one long, one short (MAR22)",
+"href": "/calc/drc_nonsec"
+},
+{
+"id": "topic:rfet",
+"kind": "module",
+"label": "Risk Factor Eligibility Test (RFET)",
+"href": "/learn/rfet"
+},
+{
+"id": "calc:rfet_check",
+"kind": "calculation",
+"label": "Risk factor eligibility test (MAR31.13)",
+"href": "/calc/rfet_check"
+},
+{
+"id": "topic:backtesting",
+"kind": "module",
+"label": "Backtesting",
+"href": "/learn/backtesting"
+},
+{
+"id": "calc:backtest_traffic_light",
+"kind": "calculation",
+"label": "Backtesting zones and multiplier (MAR32)",
+"href": "/calc/backtest_traffic_light"
+},
+{
+"id": "topic:pla-test",
+"kind": "module",
+"label": "P&L Attribution Test (PLA)",
+"href": "/learn/pla-test"
+},
+{
+"id": "calc:pla_test",
+"kind": "calculation",
+"label": "P&L attribution test simulator (MAR32)",
+"href": "/calc/pla_test"
+},
+{
+"id": "topic:ima-capital-requirements",
+"kind": "module",
+"label": "IMA capital requirements",
+"href": "/learn/ima-capital-requirements"
+},
+{
+"id": "calc:ima_capital",
+"kind": "calculation",
+"label": "IMA capital requirement (MAR33.41-33.46)",
+"href": "/calc/ima_capital"
 }
 ],
 "edges": [
@@ -3530,6 +5020,11 @@
 },
 {
 "from": "topic:value-at-risk",
+"to": "topic:backtesting",
+"relation": "related"
+},
+{
+"from": "topic:value-at-risk",
 "to": "topic:liquidity-horizons",
 "relation": "related"
 },
@@ -3649,6 +5144,36 @@
 "relation": "related"
 },
 {
+"from": "topic:sensitivities-based-method",
+"to": "calc:sbm_girr_delta",
+"relation": "exercise"
+},
+{
+"from": "topic:sensitivities-based-method",
+"to": "topic:default-risk-charge",
+"relation": "related"
+},
+{
+"from": "topic:sensitivities-based-method",
+"to": "topic:ima-capital-requirements",
+"relation": "related"
+},
+{
+"from": "topic:default-risk-charge",
+"to": "calc:drc_nonsec",
+"relation": "exercise"
+},
+{
+"from": "topic:default-risk-charge",
+"to": "topic:sensitivities-based-method",
+"relation": "related"
+},
+{
+"from": "topic:default-risk-charge",
+"to": "topic:ima-capital-requirements",
+"relation": "related"
+},
+{
 "from": "topic:liquidity-horizons",
 "to": "reg:MAR33.4",
 "relation": "cites"
@@ -3671,6 +5196,111 @@
 {
 "from": "topic:liquidity-horizons",
 "to": "topic:expected-shortfall",
+"relation": "related"
+},
+{
+"from": "topic:liquidity-horizons",
+"to": "topic:rfet",
+"relation": "related"
+},
+{
+"from": "topic:rfet",
+"to": "reg:MAR33.16",
+"relation": "cites"
+},
+{
+"from": "topic:rfet",
+"to": "calc:rfet_check",
+"relation": "exercise"
+},
+{
+"from": "topic:rfet",
+"to": "topic:liquidity-horizons",
+"relation": "related"
+},
+{
+"from": "topic:rfet",
+"to": "topic:expected-shortfall",
+"relation": "related"
+},
+{
+"from": "topic:rfet",
+"to": "topic:pla-test",
+"relation": "related"
+},
+{
+"from": "topic:backtesting",
+"to": "calc:backtest_traffic_light",
+"relation": "exercise"
+},
+{
+"from": "topic:backtesting",
+"to": "topic:value-at-risk",
+"relation": "related"
+},
+{
+"from": "topic:backtesting",
+"to": "topic:pla-test",
+"relation": "related"
+},
+{
+"from": "topic:backtesting",
+"to": "topic:ima-capital-requirements",
+"relation": "related"
+},
+{
+"from": "topic:pla-test",
+"to": "calc:pla_test",
+"relation": "exercise"
+},
+{
+"from": "topic:pla-test",
+"to": "topic:backtesting",
+"relation": "related"
+},
+{
+"from": "topic:pla-test",
+"to": "topic:rfet",
+"relation": "related"
+},
+{
+"from": "topic:pla-test",
+"to": "topic:ima-capital-requirements",
+"relation": "related"
+},
+{
+"from": "topic:ima-capital-requirements",
+"to": "reg:MAR33.15",
+"relation": "cites"
+},
+{
+"from": "topic:ima-capital-requirements",
+"to": "reg:MAR33.22",
+"relation": "cites"
+},
+{
+"from": "topic:ima-capital-requirements",
+"to": "calc:ima_capital",
+"relation": "exercise"
+},
+{
+"from": "topic:ima-capital-requirements",
+"to": "topic:backtesting",
+"relation": "related"
+},
+{
+"from": "topic:ima-capital-requirements",
+"to": "topic:pla-test",
+"relation": "related"
+},
+{
+"from": "topic:ima-capital-requirements",
+"to": "topic:rfet",
+"relation": "related"
+},
+{
+"from": "topic:ima-capital-requirements",
+"to": "topic:default-risk-charge",
 "relation": "related"
 }
 ]
@@ -4024,6 +5654,480 @@
 "confidence": 0.99,
 "decay": 0.97
 }
+},
+{
+"id": "sbm_girr_delta",
+"title": "SBM delta capital for interest rate risk (MAR21)",
+"description": "Turn PV01s in two currencies into GIRR delta capital under the three correlation scenarios.",
+"validation_label": "partial-regulatory",
+"regulatory_references": [
+"MAR21.4",
+"MAR21.6",
+"MAR21.42",
+"MAR21.46"
+],
+"input_schema": {
+"properties": {
+"usd_2y": {
+"default": 25000,
+"description": "USD 2-year PV01 (gain for a 1bp move, in reporting currency)",
+"title": "Usd 2Y",
+"type": "number"
+},
+"usd_5y": {
+"default": 0,
+"description": "USD 5-year PV01",
+"title": "Usd 5Y",
+"type": "number"
+},
+"usd_10y": {
+"default": -20000,
+"description": "USD 10-year PV01",
+"title": "Usd 10Y",
+"type": "number"
+},
+"usd_30y": {
+"default": 0,
+"description": "USD 30-year PV01",
+"title": "Usd 30Y",
+"type": "number"
+},
+"eur_5y": {
+"default": 0,
+"description": "EUR 5-year PV01",
+"title": "Eur 5Y",
+"type": "number"
+},
+"eur_10y": {
+"default": 10000,
+"description": "EUR 10-year PV01",
+"title": "Eur 10Y",
+"type": "number"
+},
+"reduced_weights": {
+"default": true,
+"description": "Divide risk weights by √2 (MAR21.44, specified currencies)",
+"title": "Reduced Weights",
+"type": "boolean"
+}
+},
+"title": "SbmGirrInputs",
+"type": "object"
+},
+"defaults": {
+"usd_2y": 25000,
+"usd_5y": 0,
+"usd_10y": -20000,
+"usd_30y": 0,
+"eur_5y": 0,
+"eur_10y": 10000,
+"reduced_weights": true
+}
+},
+{
+"id": "drc_nonsec",
+"title": "Default risk charge: one long, one short (MAR22)",
+"description": "Jump-to-default, offsetting and the hedge benefit ratio for a long and a short credit position.",
+"validation_label": "partial-regulatory",
+"regulatory_references": [
+"MAR22.11",
+"MAR22.19",
+"MAR22.24",
+"MAR22.25"
+],
+"input_schema": {
+"properties": {
+"long_notional": {
+"default": 10000000,
+"description": "Long face value (loses if the issuer defaults)",
+"minimum": 0,
+"title": "Long Notional",
+"type": "number"
+},
+"long_price": {
+"default": 0.95,
+"description": "Long market value as a fraction of par",
+"maximum": 2,
+"minimum": 0,
+"title": "Long Price",
+"type": "number"
+},
+"long_seniority": {
+"default": "senior",
+"description": "Sets LGD: covered 25%, senior 75%, non-senior and equity 100%",
+"enum": [
+"covered_bond",
+"senior",
+"non_senior",
+"equity"
+],
+"title": "Long Seniority",
+"type": "string"
+},
+"long_rating": {
+"default": "BB",
+"description": "Long issuer rating",
+"enum": [
+"AAA",
+"AA",
+"A",
+"BBB",
+"BB",
+"B",
+"CCC",
+"Unrated",
+"Defaulted"
+],
+"title": "Long Rating",
+"type": "string"
+},
+"long_maturity": {
+"default": 5,
+"description": "Long maturity in years",
+"exclusiveMinimum": 0,
+"maximum": 30,
+"title": "Long Maturity",
+"type": "number"
+},
+"short_notional": {
+"default": 6000000,
+"description": "Short face value (gains if the issuer defaults)",
+"minimum": 0,
+"title": "Short Notional",
+"type": "number"
+},
+"short_price": {
+"default": 1.0,
+"description": "Short market value as a fraction of par",
+"maximum": 2,
+"minimum": 0,
+"title": "Short Price",
+"type": "number"
+},
+"short_seniority": {
+"default": "senior",
+"description": "Short seniority",
+"enum": [
+"covered_bond",
+"senior",
+"non_senior",
+"equity"
+],
+"title": "Short Seniority",
+"type": "string"
+},
+"short_rating": {
+"default": "BBB",
+"description": "Short issuer rating (ignored when it is the same issuer)",
+"enum": [
+"AAA",
+"AA",
+"A",
+"BBB",
+"BB",
+"B",
+"CCC",
+"Unrated",
+"Defaulted"
+],
+"title": "Short Rating",
+"type": "string"
+},
+"short_maturity": {
+"default": 5,
+"description": "Short maturity in years",
+"exclusiveMinimum": 0,
+"maximum": 30,
+"title": "Short Maturity",
+"type": "number"
+},
+"same_issuer": {
+"default": false,
+"description": "Both legs reference the same obligor",
+"title": "Same Issuer",
+"type": "boolean"
+}
+},
+"title": "DrcInputs",
+"type": "object"
+},
+"defaults": {
+"long_notional": 10000000,
+"long_price": 0.95,
+"long_seniority": "senior",
+"long_rating": "BB",
+"long_maturity": 5,
+"short_notional": 6000000,
+"short_price": 1.0,
+"short_seniority": "senior",
+"short_rating": "BBB",
+"short_maturity": 5,
+"same_issuer": false
+}
+},
+{
+"id": "rfet_check",
+"title": "Risk factor eligibility test (MAR31.13)",
+"description": "See whether a year of real price observations keeps a risk factor inside the ES model.",
+"validation_label": "simplified",
+"regulatory_references": [
+"MAR31.13"
+],
+"input_schema": {
+"properties": {
+"observations": {
+"default": 40,
+"description": "Real price observations in the past 12 months",
+"maximum": 365,
+"minimum": 1,
+"title": "Observations",
+"type": "integer"
+},
+"gap_start": {
+"default": 150,
+"description": "Day on which a period with no observations begins",
+"maximum": 365,
+"minimum": 0,
+"title": "Gap Start",
+"type": "integer"
+},
+"gap_days": {
+"default": 60,
+"description": "Length of that period in days",
+"maximum": 180,
+"minimum": 0,
+"title": "Gap Days",
+"type": "integer"
+}
+},
+"title": "RfetInputs",
+"type": "object"
+},
+"defaults": {
+"observations": 40,
+"gap_start": 150,
+"gap_days": 60
+}
+},
+{
+"id": "backtest_traffic_light",
+"title": "Backtesting zones and multiplier (MAR32)",
+"description": "Exception counts to zone, multiplier and desk eligibility, with the statistics behind the zones.",
+"validation_label": "partial-regulatory",
+"regulatory_references": [
+"MAR32.5",
+"MAR32.9",
+"MAR32.19"
+],
+"input_schema": {
+"properties": {
+"actual_exceptions": {
+"default": 6,
+"description": "Bank-wide days with actual loss above 99% VaR (250 days)",
+"maximum": 50,
+"minimum": 0,
+"title": "Actual Exceptions",
+"type": "integer"
+},
+"hypothetical_exceptions": {
+"default": 4,
+"description": "Bank-wide days with hypothetical loss above 99% VaR",
+"maximum": 50,
+"minimum": 0,
+"title": "Hypothetical Exceptions",
+"type": "integer"
+},
+"true_coverage": {
+"default": 0.98,
+"description": "What-if: the coverage your '99%' VaR really delivers",
+"maximum": 0.995,
+"minimum": 0.95,
+"title": "True Coverage",
+"type": "number"
+},
+"desk_exceptions_99": {
+"default": 9,
+"description": "One desk: exceptions at the 99th percentile",
+"maximum": 50,
+"minimum": 0,
+"title": "Desk Exceptions 99",
+"type": "integer"
+},
+"desk_exceptions_975": {
+"default": 14,
+"description": "One desk: exceptions at the 97.5th percentile",
+"maximum": 80,
+"minimum": 0,
+"title": "Desk Exceptions 975",
+"type": "integer"
+}
+},
+"title": "BacktestInputs",
+"type": "object"
+},
+"defaults": {
+"actual_exceptions": 6,
+"hypothetical_exceptions": 4,
+"true_coverage": 0.98,
+"desk_exceptions_99": 9,
+"desk_exceptions_975": 14
+}
+},
+{
+"id": "pla_test",
+"title": "P&L attribution test simulator (MAR32)",
+"description": "Distort a risk model in three different ways and see which PLA metric catches it.",
+"validation_label": "simplified",
+"regulatory_references": [
+"MAR32.38",
+"MAR32.41",
+"MAR32.42"
+],
+"input_schema": {
+"properties": {
+"unexplained": {
+"default": 0.3,
+"description": "Noise in RTPL relative to HPL volatility (missing risk factors)",
+"maximum": 2,
+"minimum": 0,
+"title": "Unexplained",
+"type": "number"
+},
+"vol_ratio": {
+"default": 1.0,
+"description": "RTPL volatility / HPL volatility (mis-scaled risk)",
+"maximum": 1.8,
+"minimum": 0.4,
+"title": "Vol Ratio",
+"type": "number"
+},
+"bias": {
+"default": 0.0,
+"description": "Constant RTPL shift, in HPL standard deviations",
+"maximum": 1,
+"minimum": -1,
+"title": "Bias",
+"type": "number"
+},
+"seed": {
+"default": 7,
+"description": "Random seed (reproducible)",
+"maximum": 100000,
+"minimum": 1,
+"title": "Seed",
+"type": "integer"
+}
+},
+"title": "PlaInputs",
+"type": "object"
+},
+"defaults": {
+"unexplained": 0.3,
+"vol_ratio": 1.0,
+"bias": 0.0,
+"seed": 7
+}
+},
+{
+"id": "ima_capital",
+"title": "IMA capital requirement (MAR33.41-33.46)",
+"description": "Combine IMCC, SES, DRC, the backtesting multiplier and the PLA surcharge into capital and RWA.",
+"validation_label": "simplified",
+"regulatory_references": [
+"MAR33.41",
+"MAR33.42",
+"MAR33.43",
+"MAR33.45"
+],
+"input_schema": {
+"properties": {
+"imcc_latest": {
+"default": 40000000,
+"description": "IMCC, most recent day",
+"minimum": 0,
+"title": "Imcc Latest",
+"type": "number"
+},
+"ses_latest": {
+"default": 10000000,
+"description": "SES (non-modellable factors), most recent day",
+"minimum": 0,
+"title": "Ses Latest",
+"type": "number"
+},
+"imcc_avg": {
+"default": 36000000,
+"description": "IMCC, 60-day average",
+"minimum": 0,
+"title": "Imcc Avg",
+"type": "number"
+},
+"ses_avg": {
+"default": 9000000,
+"description": "SES, 60-day average",
+"minimum": 0,
+"title": "Ses Avg",
+"type": "number"
+},
+"exceptions": {
+"default": 6,
+"description": "Bank-wide backtesting exceptions in 250 days",
+"maximum": 30,
+"minimum": 0,
+"title": "Exceptions",
+"type": "integer"
+},
+"drc_latest": {
+"default": 12000000,
+"description": "Internal-model DRC, most recent",
+"minimum": 0,
+"title": "Drc Latest",
+"type": "number"
+},
+"drc_avg": {
+"default": 14000000,
+"description": "Internal-model DRC, 12-week average",
+"minimum": 0,
+"title": "Drc Avg",
+"type": "number"
+},
+"sa_green": {
+"default": 80000000,
+"description": "Standardised capital of approved desks in the PLA green zone",
+"minimum": 0,
+"title": "Sa Green",
+"type": "number"
+},
+"sa_amber": {
+"default": 40000000,
+"description": "Standardised capital of approved desks in the PLA amber zone",
+"minimum": 0,
+"title": "Sa Amber",
+"type": "number"
+},
+"sa_ineligible": {
+"default": 25000000,
+"description": "C_U: standardised capital of desks outside the IMA",
+"minimum": 0,
+"title": "Sa Ineligible",
+"type": "number"
+}
+},
+"title": "ImaCapitalInputs",
+"type": "object"
+},
+"defaults": {
+"imcc_latest": 40000000,
+"ses_latest": 10000000,
+"imcc_avg": 36000000,
+"ses_avg": 9000000,
+"exceptions": 6,
+"drc_latest": 12000000,
+"drc_avg": 14000000,
+"sa_green": 80000000,
+"sa_amber": 40000000,
+"sa_ineligible": 25000000
+}
 }
 ],
 "dashboard": {
@@ -4113,6 +6217,131 @@
 "confidence": 0.99,
 "decay": 0.97
 }
+},
+{
+"id": "sbm_girr_delta",
+"title": "SBM delta capital for interest rate risk (MAR21)",
+"description": "Turn PV01s in two currencies into GIRR delta capital under the three correlation scenarios.",
+"validation_label": "partial-regulatory",
+"regulatory_references": [
+"MAR21.4",
+"MAR21.6",
+"MAR21.42",
+"MAR21.46"
+],
+"input_schema": null,
+"defaults": {
+"usd_2y": 25000,
+"usd_5y": 0,
+"usd_10y": -20000,
+"usd_30y": 0,
+"eur_5y": 0,
+"eur_10y": 10000,
+"reduced_weights": true
+}
+},
+{
+"id": "drc_nonsec",
+"title": "Default risk charge: one long, one short (MAR22)",
+"description": "Jump-to-default, offsetting and the hedge benefit ratio for a long and a short credit position.",
+"validation_label": "partial-regulatory",
+"regulatory_references": [
+"MAR22.11",
+"MAR22.19",
+"MAR22.24",
+"MAR22.25"
+],
+"input_schema": null,
+"defaults": {
+"long_notional": 10000000,
+"long_price": 0.95,
+"long_seniority": "senior",
+"long_rating": "BB",
+"long_maturity": 5,
+"short_notional": 6000000,
+"short_price": 1.0,
+"short_seniority": "senior",
+"short_rating": "BBB",
+"short_maturity": 5,
+"same_issuer": false
+}
+},
+{
+"id": "rfet_check",
+"title": "Risk factor eligibility test (MAR31.13)",
+"description": "See whether a year of real price observations keeps a risk factor inside the ES model.",
+"validation_label": "simplified",
+"regulatory_references": [
+"MAR31.13"
+],
+"input_schema": null,
+"defaults": {
+"observations": 40,
+"gap_start": 150,
+"gap_days": 60
+}
+},
+{
+"id": "backtest_traffic_light",
+"title": "Backtesting zones and multiplier (MAR32)",
+"description": "Exception counts to zone, multiplier and desk eligibility, with the statistics behind the zones.",
+"validation_label": "partial-regulatory",
+"regulatory_references": [
+"MAR32.5",
+"MAR32.9",
+"MAR32.19"
+],
+"input_schema": null,
+"defaults": {
+"actual_exceptions": 6,
+"hypothetical_exceptions": 4,
+"true_coverage": 0.98,
+"desk_exceptions_99": 9,
+"desk_exceptions_975": 14
+}
+},
+{
+"id": "pla_test",
+"title": "P&L attribution test simulator (MAR32)",
+"description": "Distort a risk model in three different ways and see which PLA metric catches it.",
+"validation_label": "simplified",
+"regulatory_references": [
+"MAR32.38",
+"MAR32.41",
+"MAR32.42"
+],
+"input_schema": null,
+"defaults": {
+"unexplained": 0.3,
+"vol_ratio": 1.0,
+"bias": 0.0,
+"seed": 7
+}
+},
+{
+"id": "ima_capital",
+"title": "IMA capital requirement (MAR33.41-33.46)",
+"description": "Combine IMCC, SES, DRC, the backtesting multiplier and the PLA surcharge into capital and RWA.",
+"validation_label": "simplified",
+"regulatory_references": [
+"MAR33.41",
+"MAR33.42",
+"MAR33.43",
+"MAR33.45"
+],
+"input_schema": null,
+"defaults": {
+"imcc_latest": 40000000,
+"ses_latest": 10000000,
+"imcc_avg": 36000000,
+"ses_avg": 9000000,
+"exceptions": 6,
+"drc_latest": 12000000,
+"drc_avg": 14000000,
+"sa_green": 80000000,
+"sa_amber": 40000000,
+"sa_ineligible": 25000000
+}
 }
 ],
 "regulatory_updates": [
@@ -4183,37 +6412,37 @@
 "slug": "standardised-approach",
 "title": "Standardised Approach (SA)",
 "level": "intermediate",
-"authored_count": 0,
+"authored_count": 2,
 "total_count": 15
 },
 {
 "slug": "internal-models-approach",
 "title": "Internal Models Approach (IMA)",
 "level": "advanced",
-"authored_count": 1,
+"authored_count": 2,
 "total_count": 10
 },
 {
 "slug": "model-validation-and-monitoring",
 "title": "Model Validation & Monitoring",
 "level": "advanced",
-"authored_count": 0,
+"authored_count": 2,
 "total_count": 9
 },
 {
 "slug": "capital-calculation-and-reporting",
 "title": "Capital Calculation & Reporting",
 "level": "intermediate",
-"authored_count": 0,
+"authored_count": 1,
 "total_count": 7
 }
 ],
 "stats": {
-"topics_authored": 7,
+"topics_authored": 13,
 "topics_total": 61,
 "chapters": 15,
 "provisions": 13,
-"simulators": 5
+"simulators": 11
 }
 }
 }

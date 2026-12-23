@@ -1,0 +1,112 @@
+title: Sensitivities-Based Method (SBM)
+level: intermediate
+summary: How the Standardised Approach turns a desk's sensitivities into capital, through risk weights, correlations and three correlation scenarios.
+sections:
+  concept: |
+    The **sensitivities-based method** is the largest part of the FRTB Standardised Approach. The
+    bank does not run a model. It supplies its **sensitivities** (how much value changes when a
+    rate, spread, price or volatility moves) and the regulator supplies everything else.
+
+    The recipe is the same in all seven risk classes:
+
+    1. Net the sensitivities to each prescribed risk factor.
+    2. Multiply each by a prescribed **risk weight**.
+    3. Combine them inside a **bucket** using prescribed correlations.
+    4. Combine the buckets using a second set of correlations.
+
+    This runs separately for **delta** (linear risk), **vega** (volatility risk) and **curvature**
+    (what delta misses in a large move). The whole calculation is then repeated under low, medium and high
+    correlations, and the largest portfolio total becomes the requirement.
+  why_it_matters: |
+    - **Every bank computes it.** It is the capital number for desks without model approval and the
+      benchmark against which model capital is compared (MAR33.43).
+    - **It rewards real hedges, within limits.** A 10-year position hedges a 9-year one well. A
+      2-year position hedges a 10-year one only partly, and the correlations say how much.
+    - **It is comparable.** Two banks with the same sensitivities get the same answer, so
+      differences point to data and mapping. That is where a reviewer should look first.
+    - **Hedged books are the sensitive ones.** For a directional book the correlation scenario
+      barely matters. For a curve or basis trade it can change capital several times over.
+  real_world_example: |
+    A rates desk runs a US curve steepener: it gains if 2-year yields rise by less than 10-year
+    yields, and it is almost flat to a parallel shift. Risk managers call the book "hedged". Under
+    the SBM the two legs offset, but only at the prescribed 88.7% correlation, and in the low
+    scenario only at 77.4%. The leftover is the capital charge. The desk pays for the risk that
+    the curve changes shape, which is exactly the risk it chose to take.
+  mathematical_logic:
+    intro: |
+      Take interest rate delta (GIRR) as the example. Each currency is one bucket and the risk
+      factors are ten tenors from 3 months to 30 years. Write $s_k$ for the net sensitivity to
+      tenor $k$.
+    formulas:
+      - latex: "WS_k = RW_k\\, s_k, \\qquad s_k = \\frac{PV01_k}{0.0001}"
+        caption: Weighted sensitivity. The GIRR sensitivity is the value change for 1 basis point, divided by 0.0001.
+      - latex: "K_b = \\sqrt{\\max\\Big(0,\\ \\sum_k WS_k^2 + \\sum_k\\sum_{l\\neq k}\\rho_{kl}\\,WS_k\\,WS_l\\Big)}"
+        caption: MAR21.4(4). Aggregation inside bucket b, floored at zero.
+      - latex: "\\rho_{kl} = \\max\\Big(e^{-0.03\\,\\frac{|T_k-T_l|}{\\min(T_k,T_l)}},\\ 40\\%\\Big)"
+        caption: Tenor correlation on the same curve; reproduces MAR21.46 Table 2.
+      - latex: "\\text{Delta} = \\sqrt{\\sum_b K_b^2 + \\sum_b\\sum_{c\\neq b}\\gamma_{bc}\\,S_b\\,S_c}, \\qquad S_b=\\sum_k WS_k"
+        caption: MAR21.4(5). Aggregation across buckets; γ = 50% between currencies for GIRR (MAR21.50).
+      - latex: "\\rho^{high} = \\min(1.25\\,\\rho,\\,100\\%), \\qquad \\rho^{low} = \\max(2\\rho-100\\%,\\ 75\\%\\,\\rho)"
+        caption: MAR21.6. The same shifts apply to γ.
+  variables:
+    - {symbol: "s_k", name: net sensitivity, meaning: "Change in value per unit move in risk factor k, after netting all instruments", units: currency}
+    - {symbol: "RW_k", name: risk weight, meaning: "Prescribed shock size. GIRR runs from 1.7% at 3 months to 1.1% from 5 years on (MAR21.42)", units: "%"}
+    - {symbol: "\\rho_{kl}", name: intra-bucket correlation, meaning: "How well two factors in the same bucket hedge each other", units: "—"}
+    - {symbol: "\\gamma_{bc}", name: cross-bucket correlation, meaning: "How well two buckets hedge each other", units: "—"}
+    - {symbol: "K_b", name: bucket risk position, meaning: "Capital for bucket b before combining buckets", units: currency}
+    - {symbol: "S_b", name: bucket net sum, meaning: "Signed sum of weighted sensitivities; if the total turns negative it is capped between −K_b and +K_b", units: currency}
+  worked_example:
+    intro: |
+      A desk has PV01s of +25,000 at USD 2 years, −20,000 at USD 10 years and +10,000 at EUR 10
+      years. USD and EUR are specified currencies, so risk weights may be divided by √2 (MAR21.44).
+    steps:
+      - {label: "USD 2-year weighted sensitivity", math: "\\frac{25{,}000}{0.0001}\\times\\frac{1.3\\%}{\\sqrt2}", result: "2,298,097"}
+      - {label: "USD 10-year weighted sensitivity", math: "\\frac{-20{,}000}{0.0001}\\times\\frac{1.1\\%}{\\sqrt2}", result: "−1,555,635"}
+      - {label: "EUR 10-year weighted sensitivity", math: "\\frac{10{,}000}{0.0001}\\times\\frac{1.1\\%}{\\sqrt2}", result: "777,817"}
+      - {label: "Correlation between 2 and 10 years", math: "e^{-0.03\\times 8/2} = 0.887", result: "88.7%"}
+      - {label: "USD bucket, medium scenario", math: "K = \\sqrt{2{,}298{,}097^2 + 1{,}555{,}635^2 - 2(0.887)(2{,}298{,}097)(1{,}555{,}635)}", result: "1,166,091"}
+      - {label: "Add EUR at γ = 50%, with S_USD = 742,462 and S_EUR = 777,817", math: "\\sqrt{1{,}166{,}091^2 + 777{,}817^2 + 2(0.5)(742{,}462)(777{,}817)}", result: "1,594,449 (medium)"}
+      - {label: "Repeat for the other two scenarios and take the largest", math: "\\max(1{,}790{,}646;\\ 1{,}594{,}449;\\ 1{,}370{,}447)", result: "1,790,646, set by the low scenario"}
+  related_concepts:
+    - {slug: delta-risk, title: Delta risk}
+    - {slug: curvature-risk, title: Curvature risk}
+    - {slug: girr, title: General Interest Rate Risk (GIRR)}
+    - {slug: correlation-aggregation, title: Correlation aggregation}
+    - {slug: default-risk-charge, title: Default Risk Charge (DRC)}
+    - {slug: ima-capital-requirements, title: IMA capital requirements}
+exercise:
+  calc_id: sbm_girr_delta
+  title: Find the correlation scenario that hurts
+  description: |
+    The defaults reproduce the worked example, a partly hedged book, and the **low** scenario binds.
+    Now change USD 10y from −20,000 to **+20,000** so the book is directional: the **high** scenario
+    takes over and capital more than doubles. Low correlations punish hedges; high correlations
+    punish concentration. That is why the rule tests both.
+regulatory_references:
+  - {id: MAR21.4, note: "Weighted sensitivities, bucket and cross-bucket aggregation"}
+  - {id: MAR21.6, note: "Low, medium and high correlation scenarios"}
+  - {id: MAR21.7, note: "Largest scenario total becomes the requirement"}
+  - {id: MAR21.42, note: "GIRR delta risk weights by tenor"}
+  - {id: MAR21.46, note: "Tenor correlations, Table 2"}
+  - {id: MAR20.4, note: "SBM + DRC + residual risk add-on"}
+questions:
+  - id: q1
+    stem: A curve steepener is long one tenor and short another. Which correlation scenario usually binds?
+    choices: ["High", "Medium", "Low", "None; the legs cancel"]
+    answer_index: 2
+    rationale: Lower correlation gives less credit for the offset between the legs, so capital rises.
+  - id: q2
+    stem: The Standardised Approach requirement is the simple sum of which three parts?
+    choices: ["Delta, vega and curvature", "SBM, default risk charge and residual risk add-on", "ES, SES and DRC", "VaR, stressed VaR and IRC"]
+    answer_index: 1
+    rationale: MAR20.4. Delta, vega and curvature are all inside the SBM.
+  - id: q3
+    stem: A base correlation is 90%. What is it in the low scenario?
+    choices: ["80%", "67.5%", "75%", "100%"]
+    answer_index: 0
+    rationale: "max(2 × 90% − 100%, 75% × 90%) = max(80%, 67.5%) = 80%."
+  - id: q4
+    stem: Two banks hold the same positions but report different SBM delta capital. What is the most likely cause?
+    choices: ["Different approved correlations", "Different internal VaR models", "Different confidence levels", "Different sensitivities or bucket mapping"]
+    answer_index: 3
+    rationale: Weights and correlations are prescribed, so differences come from the inputs and how they are mapped.

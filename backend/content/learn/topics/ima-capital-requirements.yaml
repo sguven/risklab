@@ -1,0 +1,110 @@
+title: IMA capital requirements
+level: advanced
+summary: Putting the internal-model pieces together, from ES and SES through multiplier, default risk and surcharge to one capital number and RWA.
+sections:
+  concept: |
+    The Internal Models Approach produces several numbers. This topic is about how they become one.
+
+    - **IMCC**: stressed, liquidity-adjusted Expected Shortfall for modellable risk factors.
+    - **SES**: stress losses for non-modellable risk factors.
+    - **DRC**: default risk from an internal model, at 99.9% over one year.
+    - **Multiplier**: 1.5, rising to 2.0 when backtesting goes badly.
+    - **PLA surcharge**: an extra charge when any approved desk is in the amber zone.
+    - **C_U**: the standardised charge for desks that are not allowed to use the model.
+
+    The total is then compared with what the bank would owe under the Standardised Approach.
+    Multiply by 12.5 and you have risk-weighted assets.
+  why_it_matters: |
+    - **It shows where model quality costs money.** Backtesting feeds the multiplier, PLA feeds the
+      surcharge, the RFET feeds SES. A control weakness has a price that can be read off the formula.
+    - **The average usually governs.** The multiplier applies to the 60-day average, so on most days
+      1.5 times the average is larger than the latest figure. Cutting risk today lowers capital slowly.
+    - **SA is built into the formula.** It sets the size of the surcharge and limits its impact, so
+      errors in SA flow into model capital too.
+    - **Internal models are not always cheaper.** With high SES, exceptions and amber desks, the gap
+      to SA can close completely.
+  real_world_example: |
+    A bank's capital rises by almost 8m in a quarter although trading risk is unchanged. The
+    breakdown explains it: two late exceptions took the count from 4 to 6, so the multiplier moved
+    from 1.50 to 1.76. On an average IMCC of 36m that adds 9.4m to C_A. The amber surcharge falls by
+    1.6m, because it is based on the gap between SA and IMA, and that gap has narrowed. Net effect:
+    7.8m. Nobody took more risk; the model did a worse job of measuring it.
+  mathematical_logic:
+    intro: |
+      Subscripts: *t−1* is the latest figure, *avg* the 60-day average. *G,A* means approved desks in
+      the PLA green or amber zone, and *A* means amber desks only.
+    formulas:
+      - latex: "C_A = \\max\\{\\,IMCC_{t-1} + SES_{t-1}\\,;\\ \\ m_c\\cdot IMCC_{avg} + SES_{avg}\\,\\}"
+        caption: MAR33.41. The multiplier applies to IMCC, not to SES.
+      - latex: "DRC = \\max\\{\\,DRC_{t-1}\\,;\\ DRC_{\\text{12-week avg}}\\,\\}, \\qquad IMA_{G,A} = C_A + DRC"
+        caption: MAR33.22 and MAR33.43.
+      - latex: "\\text{Surcharge} = k\\cdot\\max\\{0,\\ SA_{G,A} - IMA_{G,A}\\}, \\qquad k = 0.5\\times\\frac{\\sum_{i\\in A} SA_i}{\\sum_{i\\in G,A} SA_i}"
+        caption: MAR33.45. If every approved desk is amber, half of the benefit over SA is lost.
+      - latex: "ACR_{total} = \\min\\{IMA_{G,A} + \\text{Surcharge} + C_U;\\ SA_{\\text{all desks}}\\} + \\max\\{0;\\ IMA_{G,A} - SA_{G,A}\\}"
+        caption: MAR33.43. Total market risk capital.
+      - latex: "RWA = 12.5 \\times ACR_{total}"
+        caption: MAR33.46.
+  variables:
+    - {symbol: "IMCC", name: modellable capital, meaning: "Half diversified and half undiversified stressed ES (MAR33.15)", units: currency}
+    - {symbol: "SES", name: non-modellable capital, meaning: "Aggregate stress loss for NMRFs", units: currency}
+    - {symbol: "m_c", name: multiplier, meaning: "1.5 plus a backtesting add-on of 0 to 0.5 (MAR33.42)", units: "—"}
+    - {symbol: "C_U", name: capital of ineligible desks, meaning: "Standardised charge for desks out of scope or failed (MAR33.40)", units: currency}
+    - {symbol: "SA_{G,A}", name: SA of approved desks, meaning: "What the approved desks would owe under the Standardised Approach", units: currency}
+    - {symbol: "k", name: surcharge factor, meaning: "Between 0 and 0.5, depending on how much of the approved book is amber", units: "—"}
+  worked_example:
+    intro: |
+      Figures in millions. Latest IMCC 40 and SES 10; averages 36 and 9; six exceptions. DRC is 12
+      now and 14 on average. SA is 80 for green desks, 40 for amber desks and 25 for ineligible desks.
+    steps:
+      - {label: "Multiplier for six exceptions", result: "1.76"}
+      - {label: "C_A", math: "\\max\\{40+10;\\ 1.76\\times 36 + 9\\} = \\max\\{50;\\ 72.36\\}", result: "72.36"}
+      - {label: "Add default risk", math: "72.36 + \\max\\{12;\\ 14\\}", result: "86.36"}
+      - {label: "Surcharge factor", math: "k = 0.5\\times 40/(80+40)", result: "0.1667"}
+      - {label: "Surcharge", math: "0.1667\\times(120 - 86.36)", result: "5.61"}
+      - {label: "Total capital", math: "\\min\\{86.36+5.61+25;\\ 145\\} + 0", result: "116.97"}
+      - {label: "Risk-weighted assets", math: "12.5\\times 116.97", result: "1,462.1"}
+      - {label: "Compare with SA for all desks", math: "1 - 116.97/145", result: "19% lower than SA"}
+  related_concepts:
+    - {slug: ima-expected-shortfall, title: Expected Shortfall under the IMA}
+    - {slug: backtesting, title: Backtesting}
+    - {slug: pla-test, title: "P&L Attribution Test (PLA)"}
+    - {slug: rfet, title: Risk Factor Eligibility Test (RFET)}
+    - {slug: default-risk-charge, title: Default Risk Charge (DRC)}
+    - {slug: risk-weighted-assets, title: Risk-weighted assets}
+exercise:
+  calc_id: ima_capital
+  title: What does a weak model cost?
+  description: |
+    Start from the worked example. Set exceptions to **0** and capital falls by 7.8m. Set them back
+    to 6, then move all of the 80m from SA green to SA amber: the surcharge triples. Finally raise
+    average IMCC to **80m**: model capital now exceeds SA and the last term of the formula switches
+    on, so the bank pays more than under SA. The formula does not cap model capital at SA.
+regulatory_references:
+  - {id: MAR33.41, note: "C_A for approved desks"}
+  - {id: MAR33.42, note: "Multiplier and backtesting add-on"}
+  - {id: MAR33.43, note: "Total capital requirement"}
+  - {id: MAR33.45, note: "PLA surcharge"}
+  - {id: MAR33.46, note: "Conversion to RWA"}
+  - {id: MAR33.15, note: "IMCC"}
+  - {id: MAR33.22, note: "DRC averaging"}
+questions:
+  - id: q1
+    stem: Risk was cut sharply yesterday. Why does C_A barely move?
+    choices: ["SES cannot fall", "The 60-day average times the multiplier governs", "The multiplier rises when risk falls", "DRC offsets the change"]
+    answer_index: 1
+    rationale: MAR33.41 takes the larger of the latest figure and the multiplied average.
+  - id: q2
+    stem: The backtesting multiplier applies to…
+    choices: ["IMCC and SES", "The whole capital requirement", "DRC only", "The average IMCC only"]
+    answer_index: 3
+    rationale: In MAR33.41 the multiplier sits on the average IMCC; average SES is added without it.
+  - id: q3
+    stem: Every approved desk is in the amber zone. What share of the benefit over SA is lost?
+    choices: ["50%", "100%", "12.5%", "None"]
+    answer_index: 0
+    rationale: k is then 0.5, and the surcharge is k times the gap between SA and IMA.
+  - id: q4
+    stem: Total market risk capital is 80m. Market risk RWA is…
+    choices: ["640m", "80m", "1,000m", "6.4m"]
+    answer_index: 2
+    rationale: "80m × 12.5 = 1,000m (MAR33.46)."

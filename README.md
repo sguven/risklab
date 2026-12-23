@@ -18,6 +18,7 @@ backend/
     core/             calculation trace + validation labels
     pricing/          Garman–Kohlhagen, curves, cash flows (migrated toolkit)
     var_es/           historical & parametric VaR/ES, MAR33.4 liquidity-horizon scaling
+    frtb/             SBM, DRC, RFET, backtesting, PLA and IMA aggregation rules
     calcs/            registry of user-facing calculations (typed inputs, traces)
     params/           versioned regulatory parameters (e.g. MAR33.12 liquidity horizons)
   risklab_api/        FastAPI app: /api/learn, /api/regulatory, /api/calc, /api/dashboard
@@ -57,7 +58,7 @@ read online at https://sguven.github.io/market-risk-toolkit/.
 ## Test
 
 ```bash
-python -m pytest backend/tests -q        # 51 tests: engine, API, content lint
+python -m pytest backend/tests -q        # 91 tests: engine, API, content lint
 cd frontend && npm run build             # type-checks and builds the UI
 PYTHONPATH=. python examples/demo.py     # original toolkit demo via the shim
 ```

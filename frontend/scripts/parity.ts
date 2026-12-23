@@ -2,7 +2,8 @@
  * Parity test: TypeScript engine vs the Python reference (fixtures exported by
  * backend/scripts/export_static.py). Run with `npm run parity`.
  *
- *  - deterministic calcs (parametric, liquidity horizon, FX option): every numeric field to 1e-9 relative
+ *  - deterministic calcs (parametric, liquidity horizon, FX option, all FRTB calcs): every numeric
+ *    field to 1e-9 relative, text and yes/no fields exactly
  *  - simulated calcs: VaR/ES within a statistical tolerance (different PRNG streams, same distribution)
  */
 import fixtures from "../lib/data/fixtures.json";
@@ -11,7 +12,8 @@ import { runCalcLocal } from "../lib/engine/calcs";
 import type { CalcSummary } from "../lib/api";
 
 const calcs = new Map((snapshot.calcs as unknown as CalcSummary[]).map((c) => [c.id, c]));
-const DETERMINISTIC = new Set(["var_es_parametric", "liquidity_horizon_scaling", "fx_option_gk"]);
+const DETERMINISTIC = new Set(["var_es_parametric", "liquidity_horizon_scaling", "fx_option_gk",
+  "sbm_girr_delta", "drc_nonsec", "rfet_check", "backtest_traffic_light", "pla_test", "ima_capital"]);
 let failures = 0, checks = 0;
 
 function close(a: number, b: number, rel: number, label: string) {
@@ -28,6 +30,10 @@ for (const f of fixtures as { calc_id: string; inputs: Record<string, unknown>; 
   if (DETERMINISTIC.has(f.calc_id)) {
     for (const [k, v] of Object.entries(py)) {
       if (typeof v === "number") close(ts[k] as number, v, 1e-9, k);
+      else if (typeof v === "string" || typeof v === "boolean") {
+        checks++;
+        if (ts[k] !== v) { failures++; console.error(`  ✗ ${k}: ts=${ts[k]} py=${v}`); }
+      }
       else if (Array.isArray(v) && typeof v[0] === "object") {
         (v as Record<string, number>[]).forEach((row, i) => Object.entries(row).forEach(([kk, vv]) => close((ts[k] as Record<string, number>[])[i][kk], vv, 1e-9, `${k}[${i}].${kk}`)));
       }

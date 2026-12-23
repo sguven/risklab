@@ -1,0 +1,9 @@
+{
+  "source": "Basel Framework MAR31.13 (in force 2023-01-01, last update 2020-06-05)",
+  "verified_on": "2026-12-22",
+  "year_days": 365,
+  "min_observations": 24,
+  "window_days": 90,
+  "min_per_window": 4,
+  "alternative_min_observations": 100
+}

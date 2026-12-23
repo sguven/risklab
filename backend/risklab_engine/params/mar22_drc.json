@@ -1,0 +1,8 @@
+{
+  "source": "Basel Framework MAR22.11-22.26, non-securitisations (in force 2023-01-01, last update 2020-03-27)",
+  "verified_on": "2026-12-22",
+  "lgd": {"equity": 1.0, "non_senior": 1.0, "senior": 0.75, "covered_bond": 0.25},
+  "seniority_rank": {"equity": 0, "non_senior": 1, "senior": 2, "covered_bond": 3},
+  "risk_weights": {"AAA": 0.005, "AA": 0.02, "A": 0.03, "BBB": 0.06, "BB": 0.15, "B": 0.30, "CCC": 0.50, "Unrated": 0.15, "Defaulted": 1.0},
+  "maturity_floor_years": 0.25
+}

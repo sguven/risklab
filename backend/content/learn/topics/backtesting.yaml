@@ -1,0 +1,105 @@
+title: Backtesting
+level: advanced
+summary: Counting the days losses beat VaR, what 250 days can and cannot prove, and how the count feeds straight into capital.
+sections:
+  concept: |
+    **Backtesting** checks a risk model against what happened. If a 99% one-day VaR is right, losses
+    should exceed it on about 1 day in 100, or 2 to 3 days in a 250-day year. Each such day is an
+    **exception**.
+
+    FRTB runs the check on two levels:
+
+    - **Bank-wide**, at 99%. The exception count sets the capital multiplier.
+    - **Desk by desk**, at 97.5% and 99%. Too many exceptions and the desk loses the internal model.
+
+    Each level compares VaR with two P&L figures: **actual P&L**, which includes the day's trading,
+    and **hypothetical P&L**, which revalues yesterday's closing positions with today's market data. The two are counted
+    separately and the worse count applies.
+  why_it_matters: |
+    - **It moves capital directly.** Six bank-wide exceptions lift the multiplier from 1.50 to 1.76,
+      about 17% more on the averaged part of the charge.
+    - **It is VaR, although capital is ES.** One day's loss is above or below a quantile, which is
+      easy to test. An average of tail losses is much harder to test on one year of data.
+    - **The two P&Ls tell different stories.** Exceptions only in hypothetical P&L point to the model.
+      Exceptions only in actual P&L point to intraday trading or how P&L is recorded.
+    - **Missing data counts against you.** A day without P&L or VaR is an outlier (MAR32.5).
+    - **Too few exceptions is also a finding.** Zero every year suggests an over-conservative VaR,
+      which makes limits meaningless.
+  real_world_example: |
+    A bank enters a volatile quarter with VaR calibrated on two calm years. Losses exceed VaR on
+    four days in three weeks. Taken one at a time, each has an explanation: a central bank surprise,
+    a commodity spike. Together they say VaR reacts too slowly. With two earlier exceptions the
+    count reaches six, the bank enters the amber zone and the multiplier rises to 1.76. Clustering
+    is the clue here, more than the count.
+  mathematical_logic:
+    intro: |
+      If the model is right and days are independent, the number of exceptions $X$ in 250 days
+      follows a binomial distribution. The zones trade off two errors: punishing a good model and
+      passing a bad one.
+    formulas:
+      - latex: "X \\sim \\mathrm{Bin}(250,\\ 0.01), \\qquad E[X] = 2.5"
+        caption: Exceptions if the 99% VaR is correct.
+      - latex: "P(X \\ge 5) = 1 - \\sum_{i=0}^{4}\\binom{250}{i}0.01^i\\,0.99^{250-i} \\approx 10.8\\%"
+        caption: False alarm. A perfect model still leaves the green zone about one year in nine.
+      - latex: "P(X \\le 4 \\mid \\text{coverage } 98\\%) \\approx 43.9\\%"
+        caption: Missed detection. A model with twice the intended exceptions stays green almost half the time.
+      - latex: "m_c = 1.50\\ (0\\text{–}4),\\ \\ 1.70,\\,1.76,\\,1.83,\\,1.88,\\,1.92\\ (5\\text{–}9),\\ \\ 2.00\\ (10+)"
+        caption: MAR32.9 Table 1. Bank-wide multiplier by exception count.
+  variables:
+    - {symbol: "X", name: exceptions, meaning: "Days in the last 250 when the loss exceeded VaR", units: days}
+    - {symbol: "\\mathrm{APL}", name: actual P&L, meaning: "Includes intraday and new trades; excludes fees and commissions", units: currency}
+    - {symbol: "\\mathrm{HPL}", name: hypothetical P&L, meaning: "Yesterday's end-of-day positions revalued with today's market data", units: currency}
+    - {symbol: "m_c", name: multiplier, meaning: "Scales the 60-day average of IMCC (MAR33.41)", units: "—"}
+  worked_example:
+    intro: |
+      Over 250 days a bank records 6 exceptions on actual P&L and 4 on hypothetical P&L. One of its
+      desks shows 9 exceptions at 99% and 14 at 97.5%.
+    steps:
+      - {label: "Governing bank-wide count", math: "\\max(6,\\ 4)", result: "6"}
+      - {label: "Zone and multiplier", result: "amber, 1.76"}
+      - {label: "How surprising is 6 or more for a correct model?", math: "P(X\\ge 6)", result: "4.1%"}
+      - {label: "Effect on the averaged IMCC term", math: "1.76/1.50 - 1", result: "+17.3%"}
+      - {label: "Desk test at 99%", math: "9 \\le 12", result: "within the limit"}
+      - {label: "Desk test at 97.5%", math: "14 \\le 30", result: "within the limit; the desk stays in the IMA"}
+  related_concepts:
+    - {slug: value-at-risk, title: Value at Risk (VaR)}
+    - {slug: pla-test, title: "P&L Attribution Test (PLA)"}
+    - {slug: traffic-light-zones, title: Traffic light zones}
+    - {slug: hypothetical-pnl, title: "Hypothetical P&L"}
+    - {slug: model-exceptions, title: Model exceptions}
+    - {slug: ima-capital-requirements, title: IMA capital requirements}
+exercise:
+  calc_id: backtest_traffic_light
+  title: Good model or lucky model?
+  description: |
+    Move **true coverage** and watch *bad model stays green*. At 98% a model that produces twice the
+    intended exceptions still passes 44% of the time; at 97% it passes about 13%. Then set desk
+    exceptions at 99% to **13** and the desk loses its internal model. A green light shows no
+    evidence of a problem in 250 days. It does not show that the model is right.
+regulatory_references:
+  - {id: MAR32.5, note: "Exceptions, separate APL and HPL counts, missing data"}
+  - {id: MAR32.9, note: "Zones and multipliers, Table 1"}
+  - {id: MAR32.12, note: "Document and explain every exception"}
+  - {id: MAR32.19, note: "Desk limits: 12 at 99%, 30 at 97.5%"}
+  - {id: MAR33.42, note: "Multiplier in the capital formula"}
+questions:
+  - id: q1
+    stem: Actual P&L gives 3 exceptions and hypothetical P&L gives 7. Which count applies bank-wide?
+    choices: ["3", "10", "5", "7"]
+    answer_index: 3
+    rationale: The two are counted separately and the higher one governs (MAR32.5).
+  - id: q2
+    stem: A correct 99% VaR model leaves the green zone in roughly…
+    choices: ["1 year in 100", "1 year in 9", "1 year in 2", "It never does"]
+    answer_index: 1
+    rationale: P(5 or more exceptions in 250 days) is about 10.8%.
+  - id: q3
+    stem: All exceptions appear in actual P&L and none in hypothetical P&L. Where do you look first?
+    choices: ["Intraday trading and P&L recording", "The VaR confidence level", "Risk factor coverage in the model", "The liquidity horizons"]
+    answer_index: 0
+    rationale: Hypothetical P&L holds positions fixed, so the difference comes from trading during the day or from bookings.
+  - id: q4
+    stem: A desk has 13 exceptions at the 99th percentile in 12 months. What happens?
+    choices: ["The multiplier rises to 2.00", "Nothing until 30", "The desk moves to the standardised approach", "A PLA surcharge is added"]
+    answer_index: 2
+    rationale: More than 12 exceptions at 99% makes the whole desk ineligible for the IMA (MAR32.19).

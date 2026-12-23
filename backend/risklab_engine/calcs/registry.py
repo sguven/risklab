@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 from pydantic import BaseModel, Field
 
+from risklab_engine.calcs import frtb
 from risklab_engine.core.trace import CalcTrace, ValidationLabel
 from risklab_engine.pricing import garman_kohlhagen
 from risklab_engine.var_es import (
@@ -255,6 +256,24 @@ REGISTRY: dict[str, CalcSpec] = {
         CalcSpec("historical_var_fx", "Historical VaR of an FX open position",
                  "Equal-weight vs age-weighted historical VaR for a three-currency position on synthetic history.",
                  ValidationLabel.EDUCATIONAL, (), HistoricalFxVarInputs, _run_historical_fx_var),
+        CalcSpec("sbm_girr_delta", "SBM delta capital for interest rate risk (MAR21)",
+                 "Turn PV01s in two currencies into GIRR delta capital under the three correlation scenarios.",
+                 ValidationLabel.PARTIAL, ("MAR21.4", "MAR21.6", "MAR21.42", "MAR21.46"), frtb.SbmGirrInputs, frtb.run_sbm_girr),
+        CalcSpec("drc_nonsec", "Default risk charge: one long, one short (MAR22)",
+                 "Jump-to-default, offsetting and the hedge benefit ratio for a long and a short credit position.",
+                 ValidationLabel.PARTIAL, ("MAR22.11", "MAR22.19", "MAR22.24", "MAR22.25"), frtb.DrcInputs, frtb.run_drc),
+        CalcSpec("rfet_check", "Risk factor eligibility test (MAR31.13)",
+                 "See whether a year of real price observations keeps a risk factor inside the ES model.",
+                 ValidationLabel.SIMPLIFIED, ("MAR31.13",), frtb.RfetInputs, frtb.run_rfet),
+        CalcSpec("backtest_traffic_light", "Backtesting zones and multiplier (MAR32)",
+                 "Exception counts to zone, multiplier and desk eligibility, with the statistics behind the zones.",
+                 ValidationLabel.PARTIAL, ("MAR32.5", "MAR32.9", "MAR32.19"), frtb.BacktestInputs, frtb.run_backtest),
+        CalcSpec("pla_test", "P&L attribution test simulator (MAR32)",
+                 "Distort a risk model in three different ways and see which PLA metric catches it.",
+                 ValidationLabel.SIMPLIFIED, ("MAR32.38", "MAR32.41", "MAR32.42"), frtb.PlaInputs, frtb.run_pla),
+        CalcSpec("ima_capital", "IMA capital requirement (MAR33.41-33.46)",
+                 "Combine IMCC, SES, DRC, the backtesting multiplier and the PLA surcharge into capital and RWA.",
+                 ValidationLabel.SIMPLIFIED, ("MAR33.41", "MAR33.42", "MAR33.43", "MAR33.45"), frtb.ImaCapitalInputs, frtb.run_ima_capital),
     ]
 }
 
