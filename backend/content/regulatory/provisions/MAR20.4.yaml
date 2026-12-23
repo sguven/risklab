@@ -1,0 +1,21 @@
+id: MAR20.4
+title: Structure of the standardised approach
+excerpt_kind: paraphrase
+excerpt: The SA requirement is the simple sum of the sensitivities-based method, the default risk capital
+  requirement and the residual risk add-on.
+plain_language: Three charges, added up, with no diversification between them.
+technical_interpretation: The SA is calculated and reported monthly, and on demand (MAR20.2 and MAR20.3).
+mathematical_implications: $K_{SA}=SBM+DRC+RRAO$
+related_calculations:
+- calc_id: sbm_girr_delta
+- calc_id: drc_nonsec
+related_topics:
+- slug: sensitivities-based-method
+- slug: sa-vs-ima-overview
+cross_references:
+- id: MAR21.4
+  relation: SBM
+- id: MAR22.25
+  relation: DRC
+- id: MAR23.8
+  relation: RRAO

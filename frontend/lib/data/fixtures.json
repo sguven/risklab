@@ -472,6 +472,840 @@
 }
 },
 {
+"calc_id": "factor_var",
+"inputs": {},
+"expected": {
+"result": {
+"portfolio_var": 2114290.6139059705,
+"stressed_correlation_var": 2824381.7715340992,
+"sum_of_standalone": 3024252.236253093,
+"diversification_benefit": 0.3008881373845068,
+"benefit_under_stress": 0.06608921779838839,
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "factor_var",
+"inputs": {
+"correlation": -0.4,
+"stress_correlation": 1.0
+},
+"expected": {
+"result": {
+"portfolio_var": 981487.2432832086,
+"stressed_correlation_var": 3024252.236253093,
+"sum_of_standalone": 3024252.236253093,
+"diversification_benefit": 0.6754611829272463,
+"benefit_under_stress": 0.0,
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "option_explain",
+"inputs": {},
+"expected": {
+"result": {
+"actual_pnl": -17068.358758407136,
+"delta_pnl": -27018.394834430037,
+"gamma_pnl": 6118.288129061921,
+"vega_pnl": 4827.58077032831,
+"theta_pnl": -309.75405936395117,
+"explained_pnl": -16382.279994403758,
+"unexplained_pnl": -686.0787640033777,
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "option_explain",
+"inputs": {
+"spot_move": -0.2,
+"contracts": -5000
+},
+"expected": {
+"result": {
+"actual_pnl": 17264.096517904738,
+"delta_pnl": 54036.789668860074,
+"gamma_pnl": -48946.305032495366,
+"vega_pnl": -2413.790385164155,
+"theta_pnl": 154.87702968197559,
+"explained_pnl": 2831.571280882529,
+"unexplained_pnl": 14432.525237022208,
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "option_explain",
+"inputs": {
+"days": 5,
+"days_passed": 4,
+"strike": 110
+},
+"expected": {
+"result": {
+"actual_pnl": -0.13779946456366626,
+"delta_pnl": -1.3227149610495204,
+"gamma_pnl": 6.0264604966552415,
+"vega_pnl": 0.3962604162184267,
+"theta_pnl": -1.0653464431690594,
+"explained_pnl": 4.034659508655088,
+"unexplained_pnl": -4.172458973218754,
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "bond_rate_risk",
+"inputs": {},
+"expected": {
+"result": {
+"price": 9600907.190750612,
+"modified_duration": 8.115205717767585,
+"convexity": 78.00525062361069,
+"dv01": 7791.33369301353,
+"actual_pnl": -742951.1007837933,
+"duration_pnl": -779133.369301353,
+"duration_convexity_pnl": -741687.3107199266,
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "bond_rate_risk",
+"inputs": {
+"shock_bp": 300,
+"maturity": 30
+},
+"expected": {
+"result": {
+"price": 9181276.178734578,
+"modified_duration": 16.787372337885117,
+"convexity": 400.2330085095522,
+"dv01": 15412.950174937243,
+"actual_pnl": -3335411.468394506,
+"duration_pnl": -4623885.052481173,
+"duration_convexity_pnl": -2970292.6483437615,
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "bond_rate_risk",
+"inputs": {
+"face": 0
+},
+"expected": {
+"result": {
+"price": 0.0,
+"modified_duration": 0.0,
+"convexity": 0.0,
+"dv01": 0.0,
+"actual_pnl": 0.0,
+"duration_pnl": -0.0,
+"duration_convexity_pnl": 0.0,
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "credit_bond",
+"inputs": {},
+"expected": {
+"result": {
+"price": 10000000.0,
+"cs01": 4264.013299835846,
+"spread_pnl": -415830.2661288902,
+"jump_to_default_pnl": -6000000.0,
+"implied_pd_1y": 0.0327838995179941,
+"implied_pd_to_maturity": 0.15351827510938587,
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "credit_bond",
+"inputs": {
+"spread_bp": 0
+},
+"expected": {
+"result": {
+"price": 10898258.500624219,
+"cs01": 4725.061065133661,
+"spread_pnl": -460655.3040756639,
+"jump_to_default_pnl": -6898258.500624219,
+"implied_pd_1y": 0.0,
+"implied_pd_to_maturity": 0.0,
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "credit_bond",
+"inputs": {
+"spread_bp": 800,
+"recovery": 0.2,
+"maturity": 1
+},
+"expected": {
+"result": {
+"price": 9449982.200071197,
+"cs01": 878.0959930475801,
+"spread_pnl": -87201.44669334032,
+"jump_to_default_pnl": -7449982.200071197,
+"implied_pd_1y": 0.09516258196404037,
+"implied_pd_to_maturity": 0.09516258196404037,
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "equity_hedge",
+"inputs": {},
+"expected": {
+"result": {
+"total_var": 279161.7448849009,
+"unhedged_var": 411572.9530617881,
+"market_var": 0.0,
+"specific_var": 279161.7448849009,
+"futures_notional": -13000000.0,
+"var_reduction": 0.3217198972669342,
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "equity_hedge",
+"inputs": {
+"hedge": 0
+},
+"expected": {
+"result": {
+"total_var": 411572.9530617881,
+"unhedged_var": 411572.9530617881,
+"market_var": 302425.2236253093,
+"specific_var": 279161.7448849009,
+"futures_notional": 0.0,
+"var_reduction": 0.0,
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "equity_hedge",
+"inputs": {
+"hedge": 1.5,
+"beta": -0.3
+},
+"expected": {
+"result": {
+"total_var": 281334.24259085447,
+"unhedged_var": 287753.3401980443,
+"market_var": 34895.218110612615,
+"specific_var": 279161.7448849009,
+"futures_notional": 4500000.0,
+"var_reduction": 0.02230763890619636,
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "commodity_curve",
+"inputs": {},
+"expected": {
+"result": {
+"total_pnl": -400000,
+"outright_pnl": 0,
+"curve_pnl": -400000,
+"net_units": 0,
+"gross_units": 200000,
+"curve_shape": "backwardation",
+"annualised_slope": -0.10961647298999005,
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "commodity_curve",
+"inputs": {
+"far_units": 0,
+"far_price": 80
+},
+"expected": {
+"result": {
+"total_pnl": -900000.0,
+"outright_pnl": -500000.0,
+"curve_pnl": -400000,
+"net_units": -100000.0,
+"gross_units": 100000.0,
+"curve_shape": "contango",
+"annualised_slope": 0.12907704227514233,
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "stress_scenario",
+"inputs": {},
+"expected": {
+"result": {
+"stress_pnl": -6575000.0,
+"loss_vs_var": 6.575,
+"biggest_loss_driver": "credit",
+"severity_reaching_limit": 1.8403448083686187,
+"rates_pnl": 1500000,
+"credit_pnl": -3000000,
+"equity_delta_pnl": -2000000,
+"equity_gamma_pnl": -1875000.0,
+"fx_pnl": -400000,
+"vega_pnl": -800000,
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "stress_scenario",
+"inputs": {
+"severity": 2
+},
+"expected": {
+"result": {
+"stress_pnl": -16900000.0,
+"loss_vs_var": 16.9,
+"biggest_loss_driver": "equity gamma",
+"severity_reaching_limit": 1.8403448083686187,
+"rates_pnl": 3000000.0,
+"credit_pnl": -6000000.0,
+"equity_delta_pnl": -4000000.0,
+"equity_gamma_pnl": -7500000.0,
+"fx_pnl": -800000.0,
+"vega_pnl": -1600000.0,
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "stress_scenario",
+"inputs": {
+"scenario": "rates_up",
+"equity_gamma": 0
+},
+"expected": {
+"result": {
+"stress_pnl": -4600000.0,
+"loss_vs_var": 4.6,
+"biggest_loss_driver": "rates",
+"severity_reaching_limit": 3.260869565217391,
+"rates_pnl": -3000000,
+"credit_pnl": -750000,
+"equity_delta_pnl": -800000,
+"equity_gamma_pnl": 0.0,
+"fx_pnl": 150000,
+"vega_pnl": -200000,
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "stress_scenario",
+"inputs": {
+"scenario": "stagflation",
+"equity_gamma": 50000
+},
+"expected": {
+"result": {
+"stress_pnl": 1420000.0,
+"loss_vs_var": -1.42,
+"biggest_loss_driver": "rates",
+"severity_reaching_limit": "never",
+"rates_pnl": -4000000,
+"credit_pnl": -2250000,
+"equity_delta_pnl": -1600000,
+"equity_gamma_pnl": 10000000.0,
+"fx_pnl": -250000,
+"vega_pnl": -480000,
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "mc_option_var",
+"inputs": {},
+"expected": {
+"result": {
+"var": 38845.547140987226,
+"es": 48044.62812587855,
+"sampling_error": 2034.7347908248241,
+"relative_error": 0.05238012952784253,
+"delta_normal_var": 0.0,
+"histogram": {
+"bins": [
+-90581.16,
+-88186.53,
+-85791.91,
+-83397.28,
+-81002.65,
+-78608.02,
+-76213.39,
+-73818.76,
+-71424.13,
+-69029.5,
+-66634.88,
+-64240.25,
+-61845.62,
+-59450.99,
+-57056.36,
+-54661.73,
+-52267.1,
+-49872.47,
+-47477.84,
+-45083.22,
+-42688.59,
+-40293.96,
+-37899.33,
+-35504.7,
+-33110.07,
+-30715.44,
+-28320.81,
+-25926.19,
+-23531.56,
+-21136.93,
+-18742.3,
+-16347.67,
+-13953.04,
+-11558.41,
+-9163.78,
+-6769.16,
+-4374.53,
+-1979.9,
+414.73,
+2809.36,
+5203.99
+],
+"counts": [
+1,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+1,
+1,
+2,
+1,
+1,
+0,
+2,
+2,
+1,
+12,
+3,
+6,
+7,
+8,
+7,
+18,
+20,
+22,
+38,
+26,
+37,
+63,
+77,
+97,
+138,
+198,
+320,
+891
+]
+},
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "mc_option_var",
+"inputs": {
+"delta_hedged": false,
+"n_paths": 5005
+},
+"expected": {
+"result": {
+"var": 232839.25232121648,
+"es": 272712.30997362063,
+"sampling_error": 5101.967096768622,
+"relative_error": 0.02191197165386073,
+"delta_normal_var": 193440.32387474368,
+"histogram": {
+"bins": [
+-413658.05,
+-398310.19,
+-382962.32,
+-367614.45,
+-352266.58,
+-336918.71,
+-321570.85,
+-306222.98,
+-290875.11,
+-275527.24,
+-260179.37,
+-244831.51,
+-229483.64,
+-214135.77,
+-198787.9,
+-183440.03,
+-168092.17,
+-152744.3,
+-137396.43,
+-122048.56,
+-106700.7,
+-91352.83,
+-76004.96,
+-60657.09,
+-45309.22,
+-29961.36,
+-14613.49,
+734.38,
+16082.25,
+31430.12,
+46777.98,
+62125.85,
+77473.72,
+92821.59,
+108169.46,
+123517.32,
+138865.19,
+154213.06,
+169560.93,
+184908.8,
+200256.66
+],
+"counts": [
+1,
+0,
+1,
+1,
+1,
+2,
+3,
+3,
+7,
+4,
+15,
+16,
+14,
+33,
+39,
+56,
+49,
+75,
+118,
+129,
+154,
+191,
+233,
+265,
+286,
+332,
+337,
+370,
+389,
+363,
+356,
+323,
+266,
+176,
+156,
+114,
+72,
+33,
+17,
+5
+]
+},
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "mc_option_var",
+"inputs": {
+"n_paths": 200,
+"days": 5,
+"confidence": 0.95
+},
+"expected": {
+"result": {
+"var": 56866.62878013682,
+"es": 78319.88316320578,
+"sampling_error": 7560.718499365631,
+"relative_error": 0.13295527907232907,
+"delta_normal_var": 0.0,
+"histogram": {
+"bins": [
+-92099.93,
+-89479.17,
+-86858.42,
+-84237.67,
+-81616.91,
+-78996.16,
+-76375.4,
+-73754.65,
+-71133.9,
+-68513.14,
+-65892.39,
+-63271.63,
+-60650.88,
+-58030.13,
+-55409.37,
+-52788.62,
+-50167.86,
+-47547.11,
+-44926.36,
+-42305.6,
+-39684.85,
+-37064.09,
+-34443.34,
+-31822.59,
+-29201.83,
+-26581.08,
+-23960.32,
+-21339.57,
+-18718.82,
+-16098.06,
+-13477.31,
+-10856.55,
+-8235.8,
+-5615.05,
+-2994.29,
+-373.54,
+2247.22,
+4867.97,
+7488.72,
+10109.48,
+12730.23
+],
+"counts": [
+3,
+0,
+1,
+0,
+1,
+1,
+1,
+0,
+0,
+1,
+0,
+1,
+1,
+2,
+0,
+0,
+1,
+2,
+2,
+2,
+1,
+1,
+1,
+2,
+4,
+1,
+1,
+3,
+5,
+4,
+6,
+7,
+3,
+2,
+10,
+14,
+19,
+17,
+24,
+56
+]
+},
+"_n_pnl": null
+},
+"validation_label": "educational"
+}
+},
+{
+"calc_id": "basel25_capital",
+"inputs": {},
+"expected": {
+"result": {
+"total_capital": 87000000,
+"var_charge": 21000000,
+"svar_charge": 51000000,
+"added_by_basel_25": 66000000,
+"multiple_of_old_charge": 4.142857142857143,
+"rwa": 1087500000.0,
+"_n_pnl": null
+},
+"validation_label": "simplified"
+}
+},
+{
+"calc_id": "basel25_capital",
+"inputs": {
+"var_latest": 30000000.0,
+"crm": 5000000.0,
+"multiplier": 3.5
+},
+"expected": {
+"result": {
+"total_capital": 109500000.0,
+"var_charge": 30000000.0,
+"svar_charge": 59500000.0,
+"added_by_basel_25": 79500000.0,
+"multiple_of_old_charge": 3.65,
+"rwa": 1368750000.0,
+"_n_pnl": null
+},
+"validation_label": "simplified"
+}
+},
+{
+"calc_id": "book_switch",
+"inputs": {},
+"expected": {
+"result": {
+"surcharge": 6000000,
+"surcharge_remaining": 3600000.0,
+"capital_after_switch": 70000000,
+"benefit_allowed": 0,
+"_n_pnl": null
+},
+"validation_label": "simplified"
+}
+},
+{
+"calc_id": "book_switch",
+"inputs": {
+"trading_after": 60000000.0
+},
+"expected": {
+"result": {
+"surcharge": 0.0,
+"surcharge_remaining": 0.0,
+"capital_after_switch": 105000000.0,
+"benefit_allowed": -35000000.0,
+"_n_pnl": null
+},
+"validation_label": "simplified"
+}
+},
+{
+"calc_id": "book_switch",
+"inputs": {
+"years_elapsed": 9
+},
+"expected": {
+"result": {
+"surcharge": 6000000,
+"surcharge_remaining": 0.0,
+"capital_after_switch": 70000000,
+"benefit_allowed": 0,
+"_n_pnl": null
+},
+"validation_label": "simplified"
+}
+},
+{
+"calc_id": "capital_ratio",
+"inputs": {},
+"expected": {
+"result": {
+"rwa": 442.25,
+"floor_binds": true,
+"cet1_ratio": 0.11758055398530243,
+"tier1_ratio": 0.13566986998304126,
+"total_ratio": 0.1582815149802148,
+"cet1_above_7pct": 21.042499999999997,
+"market_share_of_rwa": 0.1282051282051282,
+"meets_minimums": true,
+"_n_pnl": null
+},
+"validation_label": "simplified"
+}
+},
+{
+"calc_id": "capital_ratio",
+"inputs": {
+"credit_rwa_sa": 400
+},
+"expected": {
+"result": {
+"rwa": 390.0,
+"floor_binds": false,
+"cet1_ratio": 0.13333333333333333,
+"tier1_ratio": 0.15384615384615385,
+"total_ratio": 0.1794871794871795,
+"cet1_above_7pct": 24.699999999999996,
+"market_share_of_rwa": 0.1282051282051282,
+"meets_minimums": true,
+"_n_pnl": null
+},
+"validation_label": "simplified"
+}
+},
+{
+"calc_id": "capital_ratio",
+"inputs": {
+"cet1": 15,
+"additional_tier1": 0,
+"tier2": 0
+},
+"expected": {
+"result": {
+"rwa": 442.25,
+"floor_binds": true,
+"cet1_ratio": 0.033917467495760314,
+"tier1_ratio": 0.033917467495760314,
+"total_ratio": 0.033917467495760314,
+"cet1_above_7pct": -15.957500000000003,
+"market_share_of_rwa": 0.1282051282051282,
+"meets_minimums": false,
+"_n_pnl": null
+},
+"validation_label": "simplified"
+}
+},
+{
 "calc_id": "sbm_girr_delta",
 "inputs": {},
 "expected": {

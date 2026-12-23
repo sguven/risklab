@@ -1,0 +1,18 @@
+id: MAR12.4
+title: Attributes a desk must have
+excerpt_kind: paraphrase
+excerpt: A desk needs an unambiguous group of traders with one head trader (or two with separate roles),
+  a documented strategy with budget and management information, and a risk framework with limits reviewed
+  at least annually and risk reports at least weekly.
+plain_language: Who, what, and within which limits, all in writing.
+technical_interpretation: Traders are presumed to belong to one desk. Assigning them to several solely
+  to improve backtesting or attribution results is not allowed.
+mathematical_implications: No formula in this paragraph; it sets a scope or process requirement.
+related_calculations: []
+related_topics:
+- slug: trading-desk-structure
+cross_references:
+- id: MAR12.1
+  relation: definition
+- id: MAR32.19
+  relation: desk backtesting

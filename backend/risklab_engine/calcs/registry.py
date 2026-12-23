@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 from pydantic import BaseModel, Field
 
+from risklab_engine.calcs import foundations as fnd
 from risklab_engine.calcs import frtb
 from risklab_engine.core.trace import CalcTrace, ValidationLabel
 from risklab_engine.pricing import garman_kohlhagen
@@ -256,6 +257,39 @@ REGISTRY: dict[str, CalcSpec] = {
         CalcSpec("historical_var_fx", "Historical VaR of an FX open position",
                  "Equal-weight vs age-weighted historical VaR for a three-currency position on synthetic history.",
                  ValidationLabel.EDUCATIONAL, (), HistoricalFxVarInputs, _run_historical_fx_var),
+        CalcSpec("factor_var", "Diversification and VaR",
+                 "Combine three risk types into one VaR, then see what happens when correlations rise.",
+                 ValidationLabel.EDUCATIONAL, (), fnd.FactorVarInputs, fnd.run_factor_var),
+        CalcSpec("option_explain", "P&L explain for an option",
+                 "Split an option P&L into delta, gamma, vega and theta, and see what is left unexplained.",
+                 ValidationLabel.EDUCATIONAL, (), fnd.OptionExplainInputs, fnd.run_option_explain),
+        CalcSpec("bond_rate_risk", "Bond price, duration and convexity",
+                 "Shock the yield and compare duration, convexity and full repricing.",
+                 ValidationLabel.EDUCATIONAL, (), fnd.BondRateInputs, fnd.run_bond_rate),
+        CalcSpec("credit_bond", "Credit spread and default risk of a bond",
+                 "CS01, a spread shock, the implied default probability and the loss on default.",
+                 ValidationLabel.EDUCATIONAL, (), fnd.CreditBondInputs, fnd.run_credit_bond),
+        CalcSpec("equity_hedge", "Hedging a stock with index futures",
+                 "Split equity risk into market and stock-specific parts and see what a beta hedge removes.",
+                 ValidationLabel.EDUCATIONAL, (), fnd.EquityHedgeInputs, fnd.run_equity_hedge),
+        CalcSpec("commodity_curve", "Commodity curve risk",
+                 "Separate the outright price risk of a futures spread from its curve risk.",
+                 ValidationLabel.EDUCATIONAL, (), fnd.CommodityCurveInputs, fnd.run_commodity_curve),
+        CalcSpec("stress_scenario", "Stress and reverse stress test",
+                 "Apply a hypothetical scenario to a book, then find the severity that breaks the limit.",
+                 ValidationLabel.EDUCATIONAL, ("MAR30.19", "MAR30.23"), fnd.StressInputs, fnd.run_stress),
+        CalcSpec("mc_option_var", "Monte Carlo VaR of an option book",
+                 "Simulate a sold-option position, with and without a delta hedge, and measure the sampling error.",
+                 ValidationLabel.EDUCATIONAL, ("MAR33.9",), fnd.McOptionInputs, fnd.run_mc_option),
+        CalcSpec("basel25_capital", "Basel 2.5 market risk capital",
+                 "The superseded formula: VaR, stressed VaR, IRC and CRM.",
+                 ValidationLabel.SIMPLIFIED, (), fnd.Basel25Inputs, fnd.run_basel25),
+        CalcSpec("book_switch", "Switching between books (RBC25.15)",
+                 "Why moving a position between the books never lowers capital.",
+                 ValidationLabel.SIMPLIFIED, ("RBC25.15",), fnd.BookSwitchInputs, fnd.run_book_switch),
+        CalcSpec("capital_ratio", "RWA, output floor and capital ratios (RBC20)",
+                 "From market risk capital to RWA, the output floor and the CET1 ratio.",
+                 ValidationLabel.SIMPLIFIED, ("RBC20.1", "RBC20.4"), fnd.CapitalRatioInputs, fnd.run_capital_ratio),
         CalcSpec("sbm_girr_delta", "SBM delta capital for interest rate risk (MAR21)",
                  "Turn PV01s in two currencies into GIRR delta capital under the three correlation scenarios.",
                  ValidationLabel.PARTIAL, ("MAR21.4", "MAR21.6", "MAR21.42", "MAR21.46"), frtb.SbmGirrInputs, frtb.run_sbm_girr),

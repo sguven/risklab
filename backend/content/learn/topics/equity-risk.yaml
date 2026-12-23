@@ -1,0 +1,87 @@
+title: Equity risk
+level: beginner
+summary: Splitting a stock position into the part driven by the market and the part driven by the company, and why an index hedge removes only the first.
+sections:
+  concept: |
+    **Equity risk** is the risk that share prices move against you. It has two parts:
+
+    - **Market (systematic) risk**: the stock moves because the whole market moves. **Beta** measures
+      how strongly.
+    - **Specific (idiosyncratic) risk**: the stock moves on its own news, such as results, a lawsuit or
+      a takeover.
+
+    The difference is practical. Market risk can be hedged with index futures. Specific risk cannot; it
+    can only be diversified by holding many names, or reduced by holding less.
+
+    Options add volatility risk, and every share position also carries default risk, because equity is
+    normally worth nothing after a default.
+  why_it_matters: |
+    - **"Hedged" usually means market-hedged.** The remaining risk is company-specific and can be most
+      of the total.
+    - **Beta is an estimate.** It drifts, and it is calculated from the past.
+    - **Liquidity differs.** Under the IMA, large-cap prices have a 10-day horizon and small-cap prices
+      20 days; volatilities take 20 and 60 days (MAR33.12).
+    - **Equities attract a default charge.** Under the SA they get a loss given default of 100%
+      (MAR22.12), on top of the price risk.
+  real_world_example: |
+    A desk buys 10m of a technology stock and sells index futures against its beta. The index falls 2%
+    and the futures gain almost exactly what the stock loses. A week later the company cuts its
+    forecast. The stock drops 9% on a day when the index is flat. The futures do nothing, because
+    nothing happened to the market. The hedge worked both times; the second loss was never its job.
+  mathematical_logic:
+    intro: |
+      A one-factor model splits the stock return into a market part and an independent residual.
+    formulas:
+      - latex: "r = \\beta\\,r_m + \\varepsilon, \\qquad \\sigma^2 = \\beta^2\\sigma_m^2 + \\sigma_\\varepsilon^2"
+        caption: Single-index model and its variance.
+      - latex: "\\mathrm{VaR} = z_\\alpha V\\sqrt{(1-h)^2\\beta^2\\sigma_m^2 + \\sigma_\\varepsilon^2}"
+        caption: VaR after selling index futures worth h × βV. At h = 1 only the specific part is left.
+  variables:
+    - {symbol: "\\beta", name: beta, meaning: "Stock move for a 1% index move", units: "—"}
+    - {symbol: "\\sigma_m", name: market volatility, meaning: "Daily volatility of the index", units: "%"}
+    - {symbol: "\\sigma_\\varepsilon", name: specific volatility, meaning: "Daily volatility not explained by the index", units: "%"}
+    - {symbol: "h", name: hedge ratio, meaning: "Futures sold as a share of βV; 1 is a full beta hedge", units: "—"}
+  worked_example:
+    intro: |
+      Long 10m of a stock with a beta of 1.3. Daily volatility is 1.0% for the index and 1.2% for the
+      company-specific part. Confidence is 99%.
+    steps:
+      - {label: "Beta-weighted exposure", math: "1.3\\times 10\\text{m}", result: "13.0m"}
+      - {label: "Market VaR, no hedge", math: "2.326\\times 13\\text{m}\\times 1.0\\%", result: "302,425"}
+      - {label: "Specific VaR", math: "2.326\\times 10\\text{m}\\times 1.2\\%", result: "279,162"}
+      - {label: "Total VaR, no hedge", math: "\\sqrt{302{,}425^2+279{,}162^2}", result: "411,573"}
+      - {label: "Sell 13m of index futures", result: "market VaR falls to 0"}
+      - {label: "Total VaR after the hedge", result: "279,162, only 32% lower"}
+  related_concepts:
+    - {slug: market-risk-fundamentals, title: Market risk fundamentals}
+    - {slug: value-at-risk, title: Value at Risk (VaR)}
+    - {slug: sa-equity-risk, title: Equity risk under the SA}
+    - {slug: default-risk-charge, title: Default Risk Charge (DRC)}
+    - {slug: monte-carlo-simulation, title: Monte Carlo simulation}
+exercise:
+  calc_id: equity_hedge
+  title: What can the index hedge remove?
+  description: |
+    The defaults show a full beta hedge: VaR falls by only 32%. Set the hedge to **0.8** and very little
+    changes, because the specific risk dominates. Then set specific volatility to **0.002**, as in a
+    well-diversified basket: now the same hedge removes almost everything.
+regulatory_references:
+  - {id: MAR33.12, note: "Liquidity horizons for equity prices and volatilities"}
+  - {id: MAR22.12, note: "LGD of 100% for equity"}
+  - {id: MAR21, note: "Equity delta, vega and curvature in the SBM"}
+questions:
+  - id: q1
+    stem: A stock with a beta of 1.5 is fully hedged with index futures. The remaining risk is…
+    choices: ["Zero", "1.5 times market risk", "Company-specific", "Interest rate risk only"]
+    answer_index: 2
+    rationale: Futures remove the market part of the return and nothing else.
+  - id: q2
+    stem: You hold 20m of stock with a beta of 0.8. A full beta hedge sells futures worth…
+    choices: ["16m", "20m", "25m", "0.8m"]
+    answer_index: 0
+    rationale: "0.8 × 20m = 16m."
+  - id: q3
+    stem: Why does a long equity position attract a default risk charge?
+    choices: ["Because of dividends", "Because beta changes", "It does not", "Because shares are normally wiped out if the company defaults"]
+    answer_index: 3
+    rationale: MAR22.12 assigns equity a loss given default of 100%.

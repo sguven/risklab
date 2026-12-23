@@ -1,0 +1,94 @@
+title: Standardised Approach vs Internal Models Approach
+level: intermediate
+summary: Two ways to compute the same capital requirement, what each one asks of the bank, and why every IMA bank runs both.
+sections:
+  concept: |
+    FRTB offers two routes to market risk capital.
+
+    - **Standardised Approach (SA)**: the bank supplies sensitivities and the regulator supplies risk
+      weights and correlations. Capital is the sum of the SBM, the default risk charge and the residual
+      risk add-on (MAR20.4).
+    - **Internal Models Approach (IMA)**: the bank models losses itself, using Expected Shortfall with
+      liquidity horizons, stress losses for factors without real prices, and a default model.
+
+    They are not alternatives in the usual sense. A bank with even one IMA desk must also compute the SA
+    for all instruments across all desks (MAR11.8).
+  why_it_matters: |
+    - **SA is the fallback.** A desk that fails its tests moves to it, so the number has to be ready and
+      credible.
+    - **SA shapes the IMA result.** It sets the size of the PLA surcharge and enters the total capital
+      formula (MAR33.43).
+    - **The IMA has a running cost.** Daily ES, quarterly eligibility tests, desk-level backtesting and
+      attribution all need data, systems and people.
+    - **Some things have no choice.** Securitisations must use the SA (MAR11.9).
+    - **Cheaper is not a valid reason to leave.** A bank may not take a desk out of the IMA scope just
+      because the SA gives less capital (MAR30.4).
+  real_world_example: |
+    A mid-sized bank compares the two for its FX and rates desks. The model would save capital,
+    because the desks trade liquid products with good data. For its small credit desk the model saves
+    little: many spreads fail the eligibility test and the stress charge eats the benefit. It nominates
+    the first two and leaves the third on the SA, with the reason in writing. The decision rests on
+    data quality as much as on risk.
+  mathematical_logic:
+    intro: Both routes end in the same place, a capital amount multiplied by 12.5.
+    formulas:
+      - latex: "K_{SA} = \\text{SBM} + \\text{DRC} + \\text{RRAO}"
+        caption: MAR20.4. A simple sum with no diversification between the three parts.
+      - latex: "K_{IMA} = C_A + DRC + \\text{Surcharge} + C_U"
+        caption: Simplified form of MAR33.43, when model capital stays below SA.
+      - latex: "RWA = 12.5\\times K"
+        caption: MAR33.46 for the IMA.
+  variables:
+    - {symbol: "\\text{SBM}", name: sensitivities-based method, meaning: "Delta, vega and curvature capital", units: currency}
+    - {symbol: "\\text{RRAO}", name: residual risk add-on, meaning: "1.0% of notional for exotic underlyings, 0.1% for other residual risks (MAR23.8)", units: currency}
+    - {symbol: "C_A", name: model capital, meaning: "ES and SES capital for approved desks", units: currency}
+    - {symbol: "C_U", name: capital outside the model, meaning: "SA charge for desks that are not eligible", units: currency}
+  worked_example:
+    intro: |
+      Figures in millions. All approved desks are in the PLA green zone, with 2 bank-wide exceptions. IMCC
+      averages 36 and SES 9. DRC is 14. The SA would be 120 for those desks, and 25 for desks outside
+      the model.
+    steps:
+      - {label: "SA for the whole bank", math: "120 + 25", result: "145"}
+      - {label: "C_A at a multiplier of 1.5", math: "1.5\\times 36 + 9", result: "63"}
+      - {label: "Add default risk", math: "63 + 14", result: "77"}
+      - {label: "Surcharge, no amber desks", result: "0"}
+      - {label: "Add desks outside the model", math: "77 + 25", result: "102"}
+      - {label: "Saving against the SA", math: "1 - 102/145", result: "30%"}
+  related_concepts:
+    - {slug: sensitivities-based-method, title: Sensitivities-Based Method (SBM)}
+    - {slug: ima-capital-requirements, title: IMA capital requirements}
+    - {slug: trading-desk-structure, title: Trading desk structure}
+    - {slug: rfet, title: Risk Factor Eligibility Test (RFET)}
+    - {slug: sa-vs-ima-comparison, title: SA versus IMA comparisons}
+exercise:
+  calc_id: ima_capital
+  title: How big is the advantage of a model?
+  defaults: {exceptions: 2, sa_green: 120000000, sa_amber: 0}
+  description: |
+    The defaults reproduce the worked example, a saving of 30%. Raise exceptions to **7** and it falls to
+    21%. Then move all 120m from SA green to SA amber and watch it fall again. The advantage is earned
+    through model quality.
+regulatory_references:
+  - {id: MAR11.7, note: "Choice of approach"}
+  - {id: MAR11.8, note: "IMA banks must also compute the SA"}
+  - {id: MAR11.9, note: "Securitisations on the SA only"}
+  - {id: MAR20.4, note: "Structure of the SA"}
+  - {id: MAR30.4, note: "Desk nomination"}
+  - {id: MAR33.43, note: "Total capital under the IMA"}
+questions:
+  - id: q1
+    stem: A bank has one IMA desk out of twenty. For which desks must it compute the SA?
+    choices: ["The other nineteen", "None", "The one IMA desk", "All twenty"]
+    answer_index: 3
+    rationale: MAR11.8 requires the SA for all instruments across all desks.
+  - id: q2
+    stem: A securitisation desk wants to use the internal model. It…
+    choices: ["May, if PLA is green", "Cannot; the SA is mandatory", "May, after one year", "May, with a surcharge"]
+    answer_index: 1
+    rationale: MAR11.9 leaves no choice.
+  - id: q3
+    stem: SBM is 60, DRC is 25 and RRAO is 5. SA capital is…
+    choices: ["90", "65", "60", "About 65 (root of squares)"]
+    answer_index: 0
+    rationale: The three parts are simply added.

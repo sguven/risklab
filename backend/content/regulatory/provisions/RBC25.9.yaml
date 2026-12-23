@@ -1,0 +1,19 @@
+id: RBC25.9
+title: Presumptive trading book list
+excerpt_kind: paraphrase
+excerpt: 'Presumed trading book: accounting trading assets and liabilities, market-making instruments,
+  certain fund investments, listed equities, trading-related repo-style transactions, and embedded credit
+  or equity options in issued liabilities.'
+plain_language: These are trading book unless the bank can convince its supervisor otherwise.
+technical_interpretation: A deviation needs explicit supervisory approval (RBC25.10) and ongoing documentation.
+  Without approval the instrument stays in the trading book.
+mathematical_implications: No formula in this paragraph; it sets a scope or process requirement.
+related_calculations:
+- calc_id: book_switch
+related_topics:
+- slug: trading-book-boundary
+cross_references:
+- id: RBC25.5
+  relation: underlying purposes
+- id: RBC25.14
+  relation: limits on later moves

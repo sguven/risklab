@@ -1,0 +1,17 @@
+id: MAR32.42
+title: PLA zones
+excerpt_kind: paraphrase
+excerpt: 'Green: Spearman above 0.80 and KS below 0.09. Red: Spearman below 0.70 or KS above 0.12. Everything
+  else is amber.'
+plain_language: Green needs both metrics. Red needs only one failure.
+technical_interpretation: The metrics compare 250 days of hypothetical and risk-theoretical P&L.
+mathematical_implications: No formula in this paragraph; it sets a scope or process requirement.
+related_calculations:
+- calc_id: pla_test
+related_topics:
+- slug: pla-test
+cross_references:
+- id: MAR32.43
+  relation: consequence of red
+- id: MAR33.45
+  relation: consequence of amber

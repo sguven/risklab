@@ -1,0 +1,15 @@
+id: MAR23.8
+title: Residual risk add-on
+excerpt_kind: paraphrase
+excerpt: 'The simple sum of gross notionals times a risk weight: 1.0% for exotic underlyings and 0.1%
+  for instruments bearing other residual risks.'
+plain_language: A flat fee for risks the other formulas cannot see.
+technical_interpretation: It applies in addition to the other SA charges. Exact back-to-back transactions
+  are excluded (MAR23.7).
+mathematical_implications: $RRAO=1.0\%\sum N_{exotic}+0.1\%\sum N_{other}$
+related_calculations: []
+related_topics:
+- slug: sa-vs-ima-overview
+cross_references:
+- id: MAR20.4
+  relation: part of the SA

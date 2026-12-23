@@ -1,0 +1,90 @@
+title: Trading book boundary
+level: beginner
+summary: How an instrument is assigned to the trading or banking book, who can change that later, and why moving it never lowers capital.
+sections:
+  concept: |
+    The same bond can cost very different amounts of capital depending on which book it sits in. The
+    **boundary** decides, and FRTB made it much harder to move.
+
+    - **Trading book by purpose**: held for short-term resale, to profit from short-term price moves,
+      to lock in arbitrage, or to hedge such positions (RBC25.5).
+    - **Banking book always**: for example unlisted equities, direct real estate, retail and SME
+      credit, and hedge funds (RBC25.8).
+    - **Presumed trading book**: accounting trading assets, market-making positions, listed equities and
+      trading-related repos, among others (RBC25.9). A bank that disagrees needs explicit supervisory
+      approval (RBC25.10).
+
+    After that first decision, switching is allowed only in extraordinary circumstances (RBC25.14).
+  why_it_matters: |
+    - **It closes an old loophole.** Banks could place an asset wherever it needed less capital. Now any
+      capital benefit from a switch is taken back (RBC25.15).
+    - **Market conditions are no excuse.** Falling liquidity or a change of mind does not justify a move
+      (RBC25.14).
+    - **A switch cannot be undone.** It needs senior management and supervisory approval and public
+      disclosure, and it is irrevocable unless the position's characteristics change (RBC25.16).
+    - **It must be checked.** Compliance with the bank's boundary policy is subject to internal audit at
+      least yearly (RBC25.13).
+  real_world_example: |
+    A bank holds corporate bonds in its trading book. Spreads widen, market risk capital climbs, and
+    someone suggests moving the bonds to the banking book because "we now intend to hold them to
+    maturity". Under RBC25.14 a change of intent is not enough. Even with approval, the capital saved
+    on day one would come back as a surcharge until the bonds run off. The idea dies in the first
+    meeting, which is the purpose of the rule.
+  mathematical_logic:
+    intro: |
+      Total capital across both books is measured immediately before and after the switch.
+    formulas:
+      - latex: "\\text{Surcharge}_0 = \\max\\{0,\\ K_{before} - K_{after}\\}"
+        caption: RBC25.15. Any reduction becomes a disclosed Pillar 1 surcharge.
+      - latex: "\\text{Surcharge}_t = \\text{Surcharge}_0\\times\\Big(1-\\frac{t}{T}\\Big)"
+        caption: Illustration only. The rule lets the surcharge run off as positions mature, in a manner agreed with the supervisor; a straight line is our assumption.
+  variables:
+    - {symbol: "K_{before}", name: capital before, meaning: "Banking plus trading book capital just before the switch", units: currency}
+    - {symbol: "K_{after}", name: capital after, meaning: "The same total just after the switch", units: currency}
+    - {symbol: "T", name: remaining life, meaning: "Years until the switched positions mature", units: years}
+    - {symbol: "t", name: elapsed time, meaning: "Years since the switch", units: years}
+  worked_example:
+    intro: |
+      Figures in millions. Before the switch the banking book needs 40 and the trading book 30. After
+      it, 45 and 19. The positions have five years left.
+    steps:
+      - {label: "Total before", math: "40 + 30", result: "70"}
+      - {label: "Total after", math: "45 + 19", result: "64"}
+      - {label: "Surcharge", math: "\\max\\{0;\\ 70-64\\}", result: "6"}
+      - {label: "Capital the bank holds after the switch", math: "64 + 6", result: "70, so no benefit"}
+      - {label: "Surcharge two years later, straight-line run-off", math: "6\\times(1-2/5)", result: "3.6"}
+  related_concepts:
+    - {slug: trading-book-vs-banking-book, title: Trading Book vs Banking Book}
+    - {slug: why-frtb, title: Why Basel introduced FRTB}
+    - {slug: trading-desk-structure, title: Trading desk structure}
+    - {slug: regulatory-capital-framework, title: Regulatory capital framework}
+    - {slug: basel-25-to-frtb, title: Evolution from Basel 2.5 to FRTB}
+exercise:
+  calc_id: book_switch
+  title: Try to save capital by switching
+  description: |
+    The defaults reproduce the worked example. Lower trading capital after the switch as far as you
+    like: **benefit allowed** stays at 0. Now make the switch *raise* capital, for example 30m after in
+    the trading book: there is no surcharge, and the bank simply pays more. The rule works one way.
+regulatory_references:
+  - {id: RBC25.5, note: "Purposes that put an instrument in the trading book"}
+  - {id: RBC25.9, note: "Presumptive list"}
+  - {id: RBC25.14, note: "Switching only in extraordinary circumstances"}
+  - {id: RBC25.15, note: "No capital benefit from a switch"}
+  - {id: RBC25.16, note: "Approval, disclosure and irrevocability"}
+questions:
+  - id: q1
+    stem: A bank wants to hold a listed equity in the banking book. It needs…
+    choices: ["Nothing", "A written memo only", "Explicit supervisory approval", "A credit rating"]
+    answer_index: 2
+    rationale: Listed equities are on the presumptive list, and deviations need approval (RBC25.10).
+  - id: q2
+    stem: An approved switch cuts total capital from 70 to 64. The bank must hold…
+    choices: ["64", "70", "67", "6"]
+    answer_index: 1
+    rationale: The difference of 6 is added back as a Pillar 1 surcharge.
+  - id: q3
+    stem: Which could justify a switch?
+    choices: ["Lower market liquidity", "A change in trading intent", "Higher capital in the current book", "A restructuring that permanently closes trading desks"]
+    answer_index: 3
+    rationale: RBC25.14 gives this kind of major public event as an example.

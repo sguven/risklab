@@ -17,7 +17,8 @@ import yaml
 from risklab_engine.calcs import REGISTRY
 
 CONTENT_DIR = Path(__file__).resolve().parents[2] / "content"
-BIS_CHAPTER_URL = "https://www.bis.org/basel_framework/chapter/{std}/{num}.htm"
+BIS_CHAPTER_URL = ("https://www.bis.org/committees/bcbs/basel-framework/standard/{std}/{num}"
+                   "/inforce/{inforce}/published/{published}")
 
 SECTION_KEYS = ("concept", "why_it_matters", "real_world_example", "mathematical_logic",
                 "variables", "worked_example", "related_concepts")
@@ -32,16 +33,13 @@ def _load_yaml(path: Path) -> Any:
         return yaml.safe_load(fh)
 
 
-def chapter_url(code: str) -> str:
-    m = re.fullmatch(r"([A-Z]+)(\d+)", code)
+def chapter_url(chapter: dict[str, Any]) -> str:
+    """bis.org page of the exact chapter version RiskLab cites (dates come from chapters.yaml)."""
+    m = re.fullmatch(r"([A-Z]+)(\d+)", chapter["code"])
     if not m:
-        raise ContentError(f"bad chapter code {code!r}")
-    return BIS_CHAPTER_URL.format(std=m.group(1), num=m.group(2))
-
-
-def provision_url(prov_id: str) -> str:
-    chapter, para = prov_id.split(".", 1)
-    return chapter_url(chapter) + f"#paragraph_{chapter}_{para}" if para else chapter_url(chapter)
+        raise ContentError(f"bad chapter code {chapter['code']!r}")
+    return BIS_CHAPTER_URL.format(std=m.group(1).lower(), num=m.group(2),
+                                  inforce=chapter["effective_date"], published=chapter["last_update"])
 
 
 class ContentStore:
@@ -60,7 +58,7 @@ class ContentStore:
         reg = _load_yaml(self.root / "regulatory" / "chapters.yaml")
         for ch in reg["chapters"]:
             ch = dict(ch)
-            ch.setdefault("source_url", chapter_url(ch["code"]))
+            ch.setdefault("source_url", chapter_url(ch))
             ch["provisions"] = []
             self.chapters[ch["code"]] = ch
         for f in sorted((self.root / "regulatory" / "provisions").glob("*.yaml")):
@@ -71,7 +69,7 @@ class ContentStore:
             code = pid.split(".")[0]
             if code not in self.chapters:
                 raise ContentError(f"{f.name}: unknown chapter {code}")
-            p.setdefault("source_url", provision_url(pid))
+            p.setdefault("source_url", f"{self.chapters[code]['source_url']}#{pid.removeprefix(code[:-2])}")
             p.setdefault("effective_date", self.chapters[code]["effective_date"])
             p.setdefault("last_update", self.chapters[code]["last_update"])
             p.setdefault("version_tag", self.chapters[code].get("version_tag", "MAR-2023-01"))
@@ -142,7 +140,8 @@ class ContentStore:
             p = self.provisions[ref_id]
             return {"id": ref_id, "title": p["title"], "url": p["source_url"], "chapter_code": p["chapter_code"], "in_library": True}
         ch = self.chapters[ref_id.split(".")[0]]
-        return {"id": ref_id, "title": ch["title"], "url": ch["source_url"], "chapter_code": ch["code"], "in_library": False}
+        url = ch["source_url"] + (f"#{ref_id.removeprefix(ch['standard'])}" if "." in ref_id else "")
+        return {"id": ref_id, "title": ch["title"], "url": url, "chapter_code": ch["code"], "in_library": False}
 
     def topic_payload(self, slug: str) -> dict[str, Any] | None:
         t = self.topics.get(slug)

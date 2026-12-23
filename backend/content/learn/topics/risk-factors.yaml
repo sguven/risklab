@@ -1,0 +1,92 @@
+title: Risk factors
+level: beginner
+summary: The market variables that drive value, how a price change is explained by them, and what an unexplained residual is telling you.
+sections:
+  concept: |
+    A **risk factor** is a market variable whose movement changes the value of a position: a 5-year
+    swap rate, a stock price, an FX rate, the implied volatility of a three-month option.
+
+    Valuing a book means feeding risk factors into pricing models. Measuring its risk means asking
+    how the value changes when the factors move. Three ideas follow:
+
+    - A **sensitivity** is the value change for a small move in one factor. For options these are the
+      Greeks: delta, gamma, vega and theta.
+    - **P&L explain** multiplies yesterday's sensitivities by today's moves and compares the result
+      with the actual P&L.
+    - The difference is **unexplained P&L**. A large one means a missing factor, a wrong sensitivity
+      or a move too big for the approximation.
+  why_it_matters: |
+    - **A risk model only sees the factors you give it.** Anything left out is a risk that never
+      appears in VaR.
+    - **Factor choice is a regulated decision.** The model should include the factors used in pricing,
+      and leaving one out has to be justified to the supervisor (MAR31.2).
+    - **Proxies are allowed, with evidence.** A proxy needs a track record and supervisory acceptance
+      (MAR31.5).
+    - **Factors must have real prices.** Those that rarely trade fail the eligibility test and cost
+      more capital (MAR31.12).
+  real_world_example: |
+    An equity options desk reports a loss much larger than its delta explains. The stock fell 5%, and
+    on paper the position should have lost less. Adding gamma closes part of the gap. Adding vega,
+    because implied volatility rose with the fall, closes more. What is left is small and can be put
+    down to the approximation. If the residual had stayed large every day in the same direction, the
+    next place to look would be a factor the model does not have, such as skew or dividends.
+  mathematical_logic:
+    intro: |
+      For an option worth $V(S,\sigma,t)$, a second-order expansion splits the P&L of $N$ contracts by
+      factor.
+    formulas:
+      - latex: "dV \\approx \\Delta\\,dS + \\tfrac12\\Gamma\\,dS^2 + \\mathcal V\\,d\\sigma + \\Theta\\,dt"
+        caption: P&L explain for one option.
+      - latex: "\\text{Unexplained} = \\big[V(S+dS,\\,\\sigma+d\\sigma,\\,t+dt) - V(S,\\sigma,t)\\big] - dV_{\\text{explained}}"
+        caption: Full revaluation minus the approximation.
+  variables:
+    - {symbol: "\\Delta", name: delta, meaning: "Value change per unit move in the underlying", units: "—"}
+    - {symbol: "\\Gamma", name: gamma, meaning: "Change in delta per unit move in the underlying", units: "1/price"}
+    - {symbol: "\\mathcal V", name: vega, meaning: "Value change for a move of 1.00 in volatility; divide by 100 for one point", units: price}
+    - {symbol: "\\Theta", name: theta, meaning: "Value change per year of time passing", units: "price/year"}
+  worked_example:
+    intro: |
+      Long 10,000 at-the-money calls: spot 100, volatility 20%, 60 days, rate 3%. In one day the stock
+      falls 5% and implied volatility rises 3 points.
+    steps:
+      - {label: "Delta", math: "10{,}000\\times 0.5404\\times(-5)", result: "−27,018"}
+      - {label: "Gamma", math: "10{,}000\\times\\tfrac12\\times 0.0489\\times 5^2", result: "+6,118"}
+      - {label: "Vega", math: "10{,}000\\times 16.09\\times 0.03", result: "+4,828"}
+      - {label: "Theta, one day", result: "−310"}
+      - {label: "Explained P&L", math: "-27{,}018+6{,}118+4{,}828-310", result: "−16,382"}
+      - {label: "Actual P&L by full revaluation", result: "−17,068"}
+      - {label: "Unexplained", result: "−686, about 4% of the P&L"}
+  related_concepts:
+    - {slug: market-risk-fundamentals, title: Market risk fundamentals}
+    - {slug: interest-rate-risk, title: Interest rate risk}
+    - {slug: rfet, title: Risk Factor Eligibility Test (RFET)}
+    - {slug: pla-test, title: "P&L Attribution Test (PLA)"}
+    - {slug: sensitivities-based-method, title: Sensitivities-Based Method (SBM)}
+exercise:
+  calc_id: option_explain
+  title: Where does the approximation break?
+  description: |
+    The defaults reproduce the worked example. Set the spot move to **−0.01** and the vol move to 0:
+    almost nothing is unexplained. Now set the spot move to **−0.20** and the vol move back to 0.03:
+    gamma wildly overcorrects and the unexplained part is larger than the explained one. Sensitivities are local.
+regulatory_references:
+  - {id: MAR31.2, note: "Factors used in pricing belong in the model"}
+  - {id: MAR31.5, note: "Conditions for proxies"}
+  - {id: MAR31.12, note: "Real prices for eligible factors"}
+  - {id: MAR33.11, note: "Non-linear option risk and volatility surfaces"}
+questions:
+  - id: q1
+    stem: Unexplained P&L is large and always in the same direction. The most likely cause is…
+    choices: ["Random noise", "A missing risk factor or a wrong sensitivity", "A high confidence level", "Too many exceptions"]
+    answer_index: 1
+    rationale: A systematic residual points to something the model leaves out or gets wrong.
+  - id: q2
+    stem: A long call loses less than delta predicts after a large fall. Which Greek explains it?
+    choices: ["Theta", "Rho", "Vega falling", "Gamma"]
+    answer_index: 3
+    rationale: Positive gamma shrinks delta as the stock falls, so the loss slows.
+  - id: q3
+    stem: A pricing factor is left out of the risk model. Under MAR31.2 the bank must…
+    choices: ["Justify the omission to its supervisor", "Stop trading", "Double the capital", "Do nothing"]
+    answer_index: 0
+    rationale: Omissions are possible but have to be justified.

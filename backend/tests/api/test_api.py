@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 
 from risklab_api.main import app
 from risklab_api.services.content import get_store
+from risklab_engine.calcs import REGISTRY
 
 client = TestClient(app)
 
@@ -29,7 +30,7 @@ def test_paths_and_every_authored_topic_loads():
 
 
 def test_unauthored_topic_is_404():
-    assert client.get("/api/learn/topics/monte-carlo-simulation").status_code == 404
+    assert client.get("/api/learn/topics/girr").status_code == 404
 
 
 def test_chapters_and_provisions():
@@ -64,3 +65,27 @@ def test_calc_list_and_run():
 def test_content_lint_passed_at_import():
     store = get_store()
     assert store.topics and store.provisions
+
+
+def test_foundation_and_frtb_intro_paths_are_complete():
+    store = get_store()
+    for path in store.paths[:2]:
+        assert all(t["authored"] for t in path["topics"]), path["slug"]
+
+
+def test_questions_and_exercise_defaults_are_well_formed():
+    store = get_store()
+    for slug, t in store.topics.items():
+        for q in t["questions"]:
+            assert len(q["choices"]) == 4 and 0 <= q["answer_index"] < 4, f"{slug} {q['id']}"
+        ex = t.get("exercise")
+        if ex:
+            REGISTRY[ex["calc_id"]].input_model(**ex.get("defaults", {}))
+
+
+def test_bis_links_point_to_a_chapter_version_and_paragraph():
+    store = get_store()
+    base = "https://www.bis.org/committees/bcbs/basel-framework/standard/"
+    assert store.ref_card("MAR33.41")["url"] == base + "mar/33/inforce/2023-01-01/published/2020-06-05#33.41"
+    assert store.ref_card("MAR22.18")["url"] == base + "mar/22/inforce/2023-01-01/published/2020-03-27#22.18"
+    assert store.ref_card("RBC25")["url"] == base + "rbc/25/inforce/2023-01-01/published/2020-03-27"

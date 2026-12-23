@@ -1,0 +1,87 @@
+title: Commodity risk
+level: beginner
+summary: Why commodities have a price for every delivery date, what contango and backwardation mean, and how a spread with no outright position still loses money.
+sections:
+  concept: |
+    **Commodity risk** is the risk that prices of oil, gas, metals, power or crops move against you.
+    What sets commodities apart is that they are physical. They must be stored, moved and delivered,
+    so the same barrel has a different price for each delivery date.
+
+    - **Contango**: later delivery costs more. Storage and financing are paid for by the curve.
+    - **Backwardation**: early delivery costs more, usually because supply is tight now.
+
+    So a commodity book has several risks: the **outright** price level, the **curve** (near against
+    far delivery), and the **basis** between grades, locations and products.
+  why_it_matters: |
+    - **"Flat" is not riskless.** Long one month and short another has no outright exposure and can
+      still lose heavily.
+    - **The front of the curve moves most.** Storage limits and delivery squeezes hit the nearest
+      contracts first.
+    - **It counts in both books.** Commodity risk is capitalised in the trading book and the banking
+      book alike (MAR11.1).
+    - **Liquidity varies widely.** IMA horizons are 20 days for energy and for precious and
+      non-ferrous metals prices, and 60 days for other commodity prices (MAR33.12).
+  real_world_example: |
+    A trader expects an oil shortage to ease, sells the near-month contract and buys the same quantity
+    six months out. Net barrels: zero. Then a pipeline closes. Prices rise everywhere, which costs
+    nothing, but near-month barrels are the ones in short supply and gain much more. The position
+    loses on every barrel although the trader was "flat oil" throughout.
+  mathematical_logic:
+    intro: |
+      Take $Q_1$ units of a near contract at price $F_1$ and $Q_2$ units of a far contract at $F_2$.
+    formulas:
+      - latex: "F_2 = F_1\\,e^{(r + u - c)(T_2-T_1)}"
+        caption: Cost of carry. Financing r and storage u push the curve up; the convenience yield c of holding the goods pushes it down.
+      - latex: "P\\&L = Q_1\\,dF_1 + Q_2\\,dF_2"
+        caption: Futures P&L.
+      - latex: "P\\&L = (Q_1+Q_2)\\,dF_{\\text{parallel}} + Q_1\\,dF_{\\text{front}}"
+        caption: The same P&L split into an outright part and a curve part.
+  variables:
+    - {symbol: "F_1,\\ F_2", name: futures prices, meaning: "Prices for near and far delivery", units: "currency/unit"}
+    - {symbol: "Q_1,\\ Q_2", name: quantities, meaning: "Units held; negative is short", units: units}
+    - {symbol: "c", name: convenience yield, meaning: "Benefit of having the physical goods now", units: "% p.a."}
+    - {symbol: "u", name: storage cost, meaning: "Cost of storing the goods", units: "% p.a."}
+  worked_example:
+    intro: |
+      Near-month oil trades at 75 and six-month oil at 71. A trader is short 100,000 near barrels and
+      long 100,000 far barrels. Both prices rise by 5, and the near month by a further 4.
+    steps:
+      - {label: "Shape of the curve", math: "71 < 75", result: "backwardation"}
+      - {label: "Annualised slope", math: "\\ln(71/75)/0.5", result: "−11.0%"}
+      - {label: "Net position", math: "-100{,}000+100{,}000", result: "0 barrels"}
+      - {label: "P&L from the parallel move", math: "0\\times 5", result: "0"}
+      - {label: "P&L from the extra near-month move", math: "-100{,}000\\times 4", result: "−400,000"}
+  related_concepts:
+    - {slug: market-risk-fundamentals, title: Market risk fundamentals}
+    - {slug: risk-factors, title: Risk factors}
+    - {slug: sa-commodity-risk, title: Commodity risk under the SA}
+    - {slug: liquidity-horizons, title: Liquidity horizons}
+    - {slug: fx-risk, title: Foreign exchange risk}
+exercise:
+  calc_id: commodity_curve
+  title: Flat, and still losing
+  description: |
+    The defaults reproduce the worked example: zero net barrels and a loss of 400,000. Set far units to
+    **0** and the outright loss appears as well. Then restore them and set the front move to **−4**: the
+    same "flat" position makes 400,000. This is a curve position, not a hedge.
+regulatory_references:
+  - {id: MAR11.1, note: "Commodity risk in both books"}
+  - {id: MAR33.12, note: "Liquidity horizons for commodities"}
+  - {id: MAR12.6, note: "Banking book commodity positions sit on notional desks"}
+  - {id: MAR21, note: "Commodity buckets in the SBM"}
+questions:
+  - id: q1
+    stem: Near-month gas costs more than gas for delivery in a year. The curve is in…
+    choices: ["Contango", "Backwardation", "Equilibrium", "Convexity"]
+    answer_index: 1
+    rationale: Early delivery at a premium is backwardation.
+  - id: q2
+    stem: What most often keeps a commodity curve in contango?
+    choices: ["A shortage today", "A high convenience yield", "Default risk", "Storage and financing costs"]
+    answer_index: 3
+    rationale: Someone has to pay to hold the goods until later.
+  - id: q3
+    stem: A book is long and short equal barrels in different months. Which report would miss its risk?
+    choices: ["One showing only net barrels", "One showing barrels by month", "A stress test of the front month", "A curve scenario"]
+    answer_index: 0
+    rationale: Netting across delivery dates hides the curve position.

@@ -1,0 +1,17 @@
+id: MAR32.5
+title: Bank-wide backtesting
+excerpt_kind: paraphrase
+excerpt: An exception is a day when the actual or hypothetical loss exceeds the 99% one-day VaR. The two
+  are counted separately and the larger count is used. Days with missing P&L or VaR count as outliers.
+plain_language: Two ways to lose, and the worse one is scored.
+technical_interpretation: The result sets the multiplier in the IMA capital formula.
+mathematical_implications: $X=\max(X_{APL},\,X_{HPL})$
+related_calculations:
+- calc_id: backtest_traffic_light
+related_topics:
+- slug: backtesting
+cross_references:
+- id: MAR32.9
+  relation: zones
+- id: MAR33.42
+  relation: multiplier

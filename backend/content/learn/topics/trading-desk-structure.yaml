@@ -1,0 +1,90 @@
+title: Trading desk structure
+level: intermediate
+summary: Why FRTB approves models desk by desk, what makes a group of traders a desk, and what happens when one of them fails its tests.
+sections:
+  concept: |
+    Under the old rules a bank's model was approved as a whole. FRTB moved the decision to the
+    **trading desk**: a group of traders or trading accounts that follows a well-defined strategy
+    within a clear risk management structure (MAR12.1).
+
+    A desk must have (MAR12.4):
+
+    - **One head trader**, or two with clearly separate roles, and traders who normally belong to a
+      single desk;
+    - a **documented strategy**, an annual budget and regular management reports;
+    - **limits** based on that strategy, reviewed at least yearly, and risk reports at least weekly.
+
+    The bank proposes the structure and the supervisor approves it. **Sub-desks** may exist for internal
+    use, but they do not count for capital (MAR12.3).
+  why_it_matters: |
+    - **One weak desk no longer sinks the model.** Only that desk moves to the standardised approach.
+    - **One weak desk can no longer hide, either.** Each desk faces backtesting and P&L attribution
+      alone (MAR30.4).
+    - **Structure affects capital.** Large desks diversify and may pass more easily. Small desks isolate
+      problems but lose the offset.
+    - **It must not be designed around the tests.** Assigning traders to several desks only to improve
+      backtesting or attribution results is not allowed (MAR12.4).
+  real_world_example: |
+    A bank merges its emerging market and G10 rates desks. The business reason is shared clients. The
+    side effect is that emerging market exceptions disappear inside a larger, calmer desk. A reviewer
+    asks for the results of both groups before the merger, checks whether each still has its own
+    strategy, limits and budget, and asks what the supervisor was told. If they do, these are still two
+    desks with one name.
+  mathematical_logic:
+    intro: |
+      For capital, a desk's status is the result of a few yes-or-no conditions.
+    formulas:
+      - latex: "\\text{IMA} \\iff \\text{nominated} \\,\\land\\, X_{99} \\le 12 \\,\\land\\, X_{97.5} \\le 30 \\,\\land\\, \\text{PLA} \\ne \\text{red}"
+        caption: MAR30.4, MAR32.19 and MAR32.43. All conditions are needed.
+      - latex: "C_U = SA\\Big(\\textstyle\\bigcup\\ \\text{desks outside the IMA}\\Big)"
+        caption: Desks that fail are capitalised together under the standardised approach (MAR33.40).
+  variables:
+    - {symbol: "X_{99}", name: exceptions at 99%, meaning: "Desk backtesting exceptions in the last 12 months", units: days}
+    - {symbol: "X_{97.5}", name: exceptions at 97.5%, meaning: "Same count at the lower confidence level", units: days}
+    - {symbol: "\\text{PLA}", name: attribution zone, meaning: "Green, amber or red", units: "—"}
+    - {symbol: "C_U", name: capital of desks outside the IMA, meaning: "Standardised charge added to model capital", units: currency}
+  worked_example:
+    intro: |
+      Four desks after their quarterly review. Which may use the internal model?
+    steps:
+      - {label: "Rates: 3 and 8 exceptions, PLA green", result: "IMA"}
+      - {label: "Credit: 5 and 15 exceptions, PLA amber", result: "IMA, and the bank pays a surcharge"}
+      - {label: "Emerging markets: 14 and 22 exceptions, PLA green", math: "14 > 12", result: "standardised approach"}
+      - {label: "Securitisation: results do not matter", result: "standardised approach, always (MAR11.9)"}
+      - {label: "Way back for a desk in the PLA red zone", result: "a green PLA result and satisfactory backtesting over 12 months (MAR32.43)"}
+  related_concepts:
+    - {slug: backtesting, title: Backtesting}
+    - {slug: pla-test, title: "P&L Attribution Test (PLA)"}
+    - {slug: trading-book-boundary, title: Trading book boundary}
+    - {slug: sa-vs-ima-overview, title: Standardised Approach vs Internal Models Approach}
+    - {slug: trading-desk-approval, title: Trading desk approval}
+exercise:
+  calc_id: backtest_traffic_light
+  title: Does the desk keep its model?
+  defaults: {actual_exceptions: 3, hypothetical_exceptions: 2, desk_exceptions_99: 12, desk_exceptions_975: 22}
+  description: |
+    The desk sits exactly at the limit of 12 exceptions at 99% and still passes. Set it to **13** and it
+    loses the model, although the bank-wide zone stays green. Then set it back to 12 and raise exceptions
+    at 97.5% to **31**: the second test fails it instead.
+regulatory_references:
+  - {id: MAR12.1, note: "Definition of a trading desk"}
+  - {id: MAR12.4, note: "Required attributes"}
+  - {id: MAR30.4, note: "Nomination and desk-level approval"}
+  - {id: MAR32.19, note: "Desk backtesting limits"}
+  - {id: MAR33.40, note: "Capital for desks outside the IMA"}
+questions:
+  - id: q1
+    stem: Who approves the trading desk structure used for capital?
+    choices: ["The head trader", "The supervisor", "External auditors", "Nobody"]
+    answer_index: 1
+    rationale: The bank proposes and the supervisor approves (MAR12.2).
+  - id: q2
+    stem: A bank splits a desk into operational sub-desks. For capital, the sub-desks…
+    choices: ["Need separate model approval", "Replace the desk", "Must use the SA", "Are ignored"]
+    answer_index: 3
+    rationale: Sub-desks are for internal use only (MAR12.3).
+  - id: q3
+    stem: One of ten desks fails backtesting. What happens to the other nine?
+    choices: ["They keep the IMA if they pass their own tests", "They lose approval too", "They are suspended for a year", "Their multiplier doubles"]
+    answer_index: 0
+    rationale: Eligibility is decided desk by desk.

@@ -1,0 +1,19 @@
+id: MAR21.4
+title: Delta and vega aggregation
+excerpt_kind: paraphrase
+excerpt: Net the sensitivities to each risk factor, multiply by the risk weight, aggregate within buckets
+  using prescribed correlations, then across buckets.
+plain_language: Offsets count, but only as much as the prescribed correlation allows.
+technical_interpretation: If the total under the root is negative, the bucket sums are capped between
+  −K and +K and the calculation is repeated.
+mathematical_implications: $K_b=\sqrt{\max(0,\sum_k WS_k^2+\sum_k\sum_{l\ne k}\rho_{kl}WS_kWS_l)}$ and
+  $\text{Delta}=\sqrt{\sum_b K_b^2+\sum_b\sum_{c\ne b}\gamma_{bc}S_bS_c}$
+related_calculations:
+- calc_id: sbm_girr_delta
+related_topics:
+- slug: sensitivities-based-method
+cross_references:
+- id: MAR21.6
+  relation: repeated under three scenarios
+- id: MAR21.42
+  relation: GIRR risk weights

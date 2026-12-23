@@ -89,14 +89,15 @@ function NumberField({
             className="flex-1"
           />
         ) : null}
+        <div className={range ? "w-28 shrink-0" : "w-full"}>
         <Input
           id={`f-${name}`}
           type="number"
           step={step}
           value={Number.isFinite(value) ? value : ""}
           onChange={(e) => onChange(e.target.value === "" ? NaN : Number(e.target.value))}
-          className={range ? "w-28" : "w-full"}
         />
+        </div>
       </div>
       {prop.description ? <div className="text-[11px] text-faint mt-1">{prop.description}</div> : null}
     </div>
@@ -224,6 +225,25 @@ function ResultView({ res }: { res: CalcResponse }) {
   );
 }
 
+/**
+ * After a new version is published, a tab opened earlier still runs the old bundle and may not know a
+ * calculation that a newer page asks for. Reload once to pick up the new bundle; the per-calculation
+ * flag prevents a loop if the calculation really is missing.
+ */
+function reloadIfOutdated(err: { status?: number }, calcId: string): boolean {
+  if (err.status !== 404) return false;
+  const key = `risklab.reloaded.${calcId}`;
+  try {
+    const last = Number(sessionStorage.getItem(key) ?? 0);
+    if (Date.now() - last < 60_000) return false;
+    sessionStorage.setItem(key, String(Date.now()));
+  } catch {
+    return false; // storage blocked: cannot guard against a loop, so show the message instead
+  }
+  window.location.reload();
+  return true;
+}
+
 /* ------------------------------------------------------------------ */
 /* Runner                                                              */
 /* ------------------------------------------------------------------ */
@@ -257,10 +277,11 @@ export function ExerciseRunner({
       try {
         setResult(await api.runCalc(calc.id, payload));
       } catch (e) {
-        const err = e as { message: string; detail?: unknown };
+        const err = e as { message: string; detail?: unknown; status?: number };
+        if (reloadIfOutdated(err, calc.id)) return;
         const detail = err.detail as { detail?: unknown } | undefined;
         const msg = detail?.detail ? JSON.stringify(detail.detail) : err.message;
-        setError(msg);
+        setError(err.status === 404 ? "This page is from an older version of the site. Refresh the browser and try again." : msg);
       } finally {
         setBusy(false);
       }

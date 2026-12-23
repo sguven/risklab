@@ -1,0 +1,17 @@
+id: MAR31.12
+title: What counts as a real price
+excerpt_kind: paraphrase
+excerpt: A price at which the bank traded, a verifiable arm’s-length trade between others, a committed
+  quote, or a vendor price meeting these standards. Collateral reconciliations and valuations do not count.
+plain_language: Someone must have dealt at it, or been ready to.
+technical_interpretation: Factors must pass this test to be modellable. The evidence chain matters as
+  much as the price.
+mathematical_implications: No formula in this paragraph; it sets a scope or process requirement.
+related_calculations:
+- calc_id: rfet_check
+related_topics:
+- slug: rfet
+- slug: risk-factors
+cross_references:
+- id: MAR31.13
+  relation: how many are needed

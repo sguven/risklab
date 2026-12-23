@@ -1,0 +1,19 @@
+id: RBC25.16
+title: Approval and disclosure of a switch
+excerpt_kind: paraphrase
+excerpt: A reassignment needs senior management approval, documentation, an internal compliance review,
+  prior supervisory approval and public disclosure. It is irrevocable unless the characteristics of the
+  position change.
+plain_language: One way, in public, with signatures.
+technical_interpretation: If an instrument is reclassified as an accounting trading asset, it is presumed
+  trading book and an automatic switch without supervisory approval is acceptable.
+mathematical_implications: No formula in this paragraph; it sets a scope or process requirement.
+related_calculations:
+- calc_id: book_switch
+related_topics:
+- slug: trading-book-boundary
+cross_references:
+- id: RBC25.14
+  relation: conditions
+- id: RBC25.9
+  relation: presumption for accounting trading assets

@@ -1,0 +1,92 @@
+title: Market risk fundamentals
+level: beginner
+summary: What market risk is, how it is measured, and why the risk of a portfolio is less than the sum of its parts, until markets are under stress.
+sections:
+  concept: |
+    **Market risk** is the risk of losing money because market prices move. The Basel definition
+    covers default, interest rate, credit spread, equity, FX and commodity risk in the trading book,
+    plus FX and commodity risk in the banking book (MAR11.1).
+
+    Measuring it always answers three questions:
+
+    1. **Exposure**: how much do we gain or lose when a price moves by one unit?
+    2. **Volatility**: how far do prices usually move?
+    3. **Dependence**: do they move together?
+
+    A sensitivity answers the first. VaR and Expected Shortfall combine all three. A stress test asks
+    what happens when the usual answers to the second and third stop being true.
+  why_it_matters: |
+    - **It is the common language of a trading floor.** Limits, capital and performance are all set in
+      these terms.
+    - **Diversification is real, but borrowed.** Risks partly cancel in calm markets. In a crisis
+      correlations rise and much of the benefit disappears when it is needed most.
+    - **One number is never enough.** A portfolio with a small VaR can hold two large positions that
+      offset each other only as long as a relationship holds.
+    - **Regulators do not take diversification at face value.** The IMA averages a diversified and an
+      undiversified measure (MAR33.15), and the SA tests three correlation scenarios (MAR21.6).
+  real_world_example: |
+    A treasury desk holds government bonds, a small equity portfolio and some foreign currency. In a
+    normal week, equities fall when bonds rise and the daily swings partly cancel. Then inflation
+    surprises on the upside. Bonds and equities fall on the same day and the currency follows. Each
+    position moves by an amount that has been seen many times. What is new is that they all move at
+    once, and the daily loss is well above what the desk had come to expect.
+  mathematical_logic:
+    intro: |
+      Suppose P&L from each risk type is normal with standard deviation $\sigma_i$, and every pair
+      has the same correlation $\rho$.
+    formulas:
+      - latex: "\\sigma_P = \\sqrt{\\sum_i \\sigma_i^2 + \\rho\\sum_i\\sum_{j\\neq i}\\sigma_i\\sigma_j}"
+        caption: Portfolio volatility. The second term is where diversification lives.
+      - latex: "\\mathrm{VaR}_\\alpha = z_\\alpha\\,\\sigma_P"
+        caption: Under normality VaR is a multiple of volatility; z is 2.326 at 99%.
+      - latex: "\\text{Diversification benefit} = 1 - \\frac{\\mathrm{VaR}_P}{\\sum_i \\mathrm{VaR}_i}"
+        caption: Zero when ρ = 1. It grows as ρ falls.
+  variables:
+    - {symbol: "\\sigma_i", name: standalone volatility, meaning: "One-day P&L standard deviation of one risk type", units: currency}
+    - {symbol: "\\rho", name: correlation, meaning: "How closely two risk types move together, from −1 to 1", units: "—"}
+    - {symbol: "\\sigma_P", name: portfolio volatility, meaning: "One-day P&L standard deviation of the whole book", units: currency}
+    - {symbol: "z_\\alpha", name: normal quantile, meaning: "Number of standard deviations at the chosen confidence", units: "—"}
+  worked_example:
+    intro: |
+      One-day P&L volatilities are 400,000 for rates, 600,000 for equities and 300,000 for FX. Every
+      pair has a correlation of 0.2, rising to 0.8 under stress. Confidence is 99%.
+    steps:
+      - {label: "Standalone VaRs", math: "2.326\\times\\{400;\\ 600;\\ 300\\}\\text{k}", result: "930,539 + 1,395,809 + 697,904 = 3,024,252"}
+      - {label: "Sum of squares", math: "0.16 + 0.36 + 0.09", result: "0.61 (millions squared)"}
+      - {label: "Cross terms at ρ = 0.2", math: "0.2\\times 2\\,(0.24 + 0.12 + 0.18)", result: "0.216"}
+      - {label: "Portfolio VaR", math: "2.326\\sqrt{0.826}", result: "2,114,291"}
+      - {label: "Diversification benefit", math: "1 - 2{,}114{,}291/3{,}024{,}252", result: "30%"}
+      - {label: "Same book at ρ = 0.8", math: "2.326\\sqrt{0.61 + 0.864}", result: "2,824,382; the benefit shrinks to 7%"}
+  related_concepts:
+    - {slug: risk-factors, title: Risk factors}
+    - {slug: value-at-risk, title: Value at Risk (VaR)}
+    - {slug: expected-shortfall, title: Expected Shortfall (ES)}
+    - {slug: stress-testing, title: Stress testing}
+    - {slug: trading-book-vs-banking-book, title: Trading Book vs Banking Book}
+exercise:
+  calc_id: factor_var
+  title: Borrowed diversification
+  description: |
+    The defaults reproduce the worked example. Raise **correlation** to 1 and portfolio VaR equals the
+    sum of the parts. Then set it to **−0.4** and look at how flattering the number becomes. The
+    question to ask of any VaR report is which correlation it depends on, and for how long that has held.
+regulatory_references:
+  - {id: MAR11.1, note: "Definition and scope of market risk"}
+  - {id: MAR33.15, note: "Partial recognition of diversification in the IMA"}
+  - {id: MAR21.6, note: "Correlation scenarios in the SA"}
+questions:
+  - id: q1
+    stem: Which banking book risks are inside the market risk framework?
+    choices: ["Interest rate and equity", "Credit spread and default", "FX and commodity", "None"]
+    answer_index: 2
+    rationale: MAR11.1 brings FX and commodity risk in from both books.
+  - id: q2
+    stem: When is portfolio VaR equal to the sum of standalone VaRs, under normality?
+    choices: ["When all correlations are 1", "When all correlations are 0", "Always", "When volatilities are equal"]
+    answer_index: 0
+    rationale: With perfect correlation nothing cancels.
+  - id: q3
+    stem: Why does a diversified VaR tend to understate losses in a crisis?
+    choices: ["Volatility falls", "The confidence level changes", "Positions become smaller", "Correlations and volatilities rise together"]
+    answer_index: 3
+    rationale: Both inputs move against the portfolio at the same time.

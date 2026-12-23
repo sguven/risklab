@@ -1,0 +1,19 @@
+id: RBC25.14
+title: Strict limits on switching books
+excerpt_kind: paraphrase
+excerpt: After initial designation, moving an instrument between books is allowed only in extraordinary
+  circumstances. Regulatory arbitrage is prohibited, and market conditions, liquidity changes or a change
+  in intent alone do not qualify.
+plain_language: You cannot move a position because its capital became inconvenient.
+technical_interpretation: Examples of acceptable triggers are a major public event such as a restructuring
+  that permanently closes desks, or a change in accounting standards.
+mathematical_implications: No formula in this paragraph; it sets a scope or process requirement.
+related_calculations:
+- calc_id: book_switch
+related_topics:
+- slug: trading-book-boundary
+cross_references:
+- id: RBC25.15
+  relation: capital effect
+- id: RBC25.16
+  relation: approval process

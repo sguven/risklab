@@ -1,0 +1,16 @@
+id: MAR31.26
+title: Principles for modellability
+excerpt_kind: paraphrase
+excerpt: 'Seven principles beyond the count: among others, data must reflect general and specific risk,
+  observed prices, and volatility and correlation; be updated at least monthly; and proxies must be limited.'
+plain_language: Passing the count is the entry ticket, not the prize.
+technical_interpretation: Banks must be able to demonstrate to the supervisor that they follow them.
+mathematical_implications: No formula in this paragraph; it sets a scope or process requirement.
+related_calculations:
+- calc_id: rfet_check
+related_topics:
+- slug: rfet
+- slug: frtb-implementation-challenges
+cross_references:
+- id: MAR31.13
+  relation: the count

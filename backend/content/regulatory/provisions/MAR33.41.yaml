@@ -1,0 +1,20 @@
+id: MAR33.41
+title: Capital for approved desks (C_A)
+excerpt_kind: paraphrase
+excerpt: The larger of the latest IMCC plus SES, and the 60-day average IMCC times the multiplier plus
+  the 60-day average SES.
+plain_language: Yesterday’s risk or a scaled average, whichever is higher.
+technical_interpretation: The multiplier does not apply to SES. On most days the average term governs.
+mathematical_implications: $C_A=\max\{IMCC_{t-1}+SES_{t-1};\ m_c\,IMCC_{avg}+SES_{avg}\}$
+related_calculations:
+- calc_id: ima_capital
+related_topics:
+- slug: ima-capital-requirements
+- slug: basel-25-to-frtb
+cross_references:
+- id: MAR33.15
+  relation: IMCC
+- id: MAR33.17
+  relation: SES
+- id: MAR33.42
+  relation: multiplier

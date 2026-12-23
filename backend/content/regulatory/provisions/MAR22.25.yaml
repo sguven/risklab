@@ -1,0 +1,18 @@
+id: MAR22.25
+title: DRC for a bucket
+excerpt_kind: paraphrase
+excerpt: Risk-weighted net longs minus the hedge benefit ratio times risk-weighted net shorts, floored
+  at zero.
+plain_language: Shorts reduce the charge but can never turn it into a credit.
+technical_interpretation: Buckets are then added with no offset between them (MAR22.26).
+mathematical_implications: $DRC_b=\max\left[\sum_{long}RW_i\,netJTD_i-HBR\sum_{short}RW_i|netJTD_i|,\
+  0\right]$
+related_calculations:
+- calc_id: drc_nonsec
+related_topics:
+- slug: default-risk-charge
+cross_references:
+- id: MAR22.23
+  relation: HBR
+- id: MAR22.24
+  relation: risk weights

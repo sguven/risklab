@@ -1,0 +1,18 @@
+id: MAR22.19
+title: Offsetting within one obligor
+excerpt_kind: paraphrase
+excerpt: Long and short exposures to the same obligor may offset where the short has the same or lower
+  seniority than the long.
+plain_language: Short equity can offset a long bond. A short bond cannot offset long equity.
+technical_interpretation: Exposures under one year are scaled by maturity before offsetting, with a three-month
+  floor (MAR22.15 and MAR22.18).
+mathematical_implications: No formula in this paragraph; it sets a scope or process requirement.
+related_calculations:
+- calc_id: drc_nonsec
+related_topics:
+- slug: default-risk-charge
+cross_references:
+- id: MAR22.11
+  relation: gross JTD
+- id: MAR22.23
+  relation: hedging across obligors

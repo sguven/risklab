@@ -1,0 +1,16 @@
+id: RBC25.15
+title: No capital benefit from a switch
+excerpt_kind: paraphrase
+excerpt: Total capital across both books is computed immediately before and after a switch. Any reduction
+  is imposed as a disclosed Pillar 1 surcharge.
+plain_language: Whatever capital a switch would save is added straight back.
+technical_interpretation: The surcharge runs off as the positions mature or expire, in a manner agreed
+  with the supervisor, and is not recalculated on an ongoing basis.
+mathematical_implications: $\text{Surcharge}=\max\{0,\ K_{before}-K_{after}\}$
+related_calculations:
+- calc_id: book_switch
+related_topics:
+- slug: trading-book-boundary
+cross_references:
+- id: RBC25.14
+  relation: when switching is allowed

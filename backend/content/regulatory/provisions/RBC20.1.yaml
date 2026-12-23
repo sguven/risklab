@@ -1,0 +1,17 @@
+id: RBC20.1
+title: Minimum capital ratios
+excerpt_kind: paraphrase
+excerpt: CET1 must be at least 4.5% of RWA, Tier 1 at least 6% and total capital at least 8%, at all times.
+plain_language: Three tests on the same denominator. The strictest kind of capital has the lowest minimum,
+  but buffers are built on top of it.
+technical_interpretation: Capital is measured after regulatory adjustments. Buffers (RBC30 and RBC40)
+  come in addition.
+mathematical_implications: $CET1/RWA\ge4.5\%$, $T1/RWA\ge6\%$, $Total/RWA\ge8\%$. The 8% is the origin
+  of the factor $12.5=1/8\%$.
+related_calculations:
+- calc_id: capital_ratio
+related_topics:
+- slug: regulatory-capital-framework
+cross_references:
+- id: RBC20.4
+  relation: defines RWA

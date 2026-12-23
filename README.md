@@ -7,8 +7,8 @@ environment, a deterministic quantitative engine, a regulatory library and (from
 AI assistant. It grew out of the original `market-risk-toolkit` library, which now lives on as the
 seed of the engine (`backend/risklab_engine/pricing`).
 
-> **Status: Phase 1 — Foundation.** See `docs/ARCHITECTURE.md` for the assessment, architecture,
-> schema and roadmap, and `docs/PHASE1_SUMMARY.md` for what works, what does not yet, and how to test.
+> **Status: Phases 1 and 2 (education content) complete.** See `docs/ARCHITECTURE.md` for the assessment, architecture,
+> schema and roadmap, and `docs/PHASE1_SUMMARY.md` and `docs/PHASE2_SUMMARY.md` for what works, what does not yet, and how to test.
 
 ## Repository layout
 
@@ -25,7 +25,7 @@ backend/
   content/            learning topics (YAML) and regulatory provisions (YAML), linted at startup
   tests/              pytest: engine (unit, boundary, property) + API + content lint
 frontend/             Next.js 15 · TypeScript · Tailwind — Dashboard, Learn, Regulatory Library
-docs/                 ARCHITECTURE.md, API.md, PHASE1_SUMMARY.md
+docs/                 ARCHITECTURE.md, API.md, PHASE1_SUMMARY.md, PHASE2_SUMMARY.md
 market_risk/          compatibility shim for the original toolkit import path
 examples/demo.py      original toolkit demo (still runs)
 ```
@@ -58,7 +58,7 @@ read online at https://sguven.github.io/market-risk-toolkit/.
 ## Test
 
 ```bash
-python -m pytest backend/tests -q        # 91 tests: engine, API, content lint
+python -m pytest backend/tests -q        #  tests: engine, API, content lint
 cd frontend && npm run build             # type-checks and builds the UI
 PYTHONPATH=. python examples/demo.py     # original toolkit demo via the shim
 ```

@@ -92,6 +92,6 @@ questions:
     rationale: A long EUR position gains when EUR strengthens (EUR/TRY rises) and loses when it falls.
   - id: q4
     stem: Which sensitivities does an FX option book contribute to the SA sensitivities-based method?
-    choices: [Delta only, Delta and vega only, Delta, vega and curvature, Curvature only]
+    choices: ["Delta only", "Delta and vega only", "Delta, vega and curvature", "Curvature only"]
     answer_index: 2
     rationale: Options carry all three SBM risk charges.

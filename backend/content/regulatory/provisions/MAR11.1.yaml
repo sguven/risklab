@@ -1,0 +1,20 @@
+id: MAR11.1
+title: Definition of market risk
+excerpt_kind: paraphrase
+excerpt: Market risk is the risk of losses from movements in market prices. It covers default, interest
+  rate, credit spread, equity, FX and commodity risk in the trading book, and FX and commodity risk in
+  the banking book.
+plain_language: Everything in the trading book, plus currencies and commodities wherever they sit.
+technical_interpretation: FX and commodity positions of the banking book must be fed into the market risk
+  calculation, usually through notional desks (MAR12.6).
+mathematical_implications: No formula in this paragraph; it sets a scope or process requirement.
+related_calculations:
+- calc_id: factor_var
+related_topics:
+- slug: market-risk-fundamentals
+- slug: commodity-risk
+cross_references:
+- id: MAR12
+  relation: notional desks
+- id: RBC25.5
+  relation: what is in the trading book

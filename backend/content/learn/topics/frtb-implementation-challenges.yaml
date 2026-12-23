@@ -1,0 +1,89 @@
+title: FRTB implementation challenges
+level: intermediate
+summary: Why the formulas are the easy part, and where banks actually struggle, from data lineage to two pricing engines that must agree.
+sections:
+  concept: |
+    The FRTB rules fit in a few hundred paragraphs. Running them every day is much harder. The
+    difficulty sits in four places:
+
+    - **Data**: real price observations for thousands of risk factors, with evidence.
+    - **Consistency**: front office and risk systems must produce nearly the same P&L.
+    - **Computation**: many ES runs a day, by desk, risk class and liquidity horizon.
+    - **Governance**: desk definitions, mappings, approvals and documentation that stay correct as the
+      business changes.
+
+    The SA is simpler, but not simple. It needs complete and correctly mapped sensitivities for every
+    instrument, from every system.
+  why_it_matters: |
+    - **Small data problems become capital.** A missing vendor feed can turn a modellable factor into an
+      NMRF.
+    - **Alignment is tested, not assumed.** The P&L attribution test turns differences between systems
+      into a zone and a charge.
+    - **Mapping is manual and quiet.** A bond in the wrong SA bucket raises no error. It only gives a
+      wrong number, in either direction.
+    - **Rules differ by country.** National versions vary in dates and details. A group has to know which
+      version each entity follows, so check the local text and its date.
+  real_world_example: |
+    A bank finds that a quarter of its credit spread factors fail the eligibility test. The market
+    trades them; the bank just cannot prove it. Trades sit in one system under a different issuer
+    code, and vendor data is not linked to the bank's own factor names. A mapping project fixes most
+    of the failures and no trader changes a position. The capital saving came from an identifier table.
+  mathematical_logic:
+    intro: |
+      Two simple counts show the scale: how often ES must be computed, and how pooling data changes the
+      eligibility result.
+    formulas:
+      - latex: "\\text{ES runs} \\approx \\underbrace{3}_{\\text{F,C; R,C; R,S}}\\times\\underbrace{6}_{\\text{all + 5 risk classes}}\\times\\underbrace{5}_{\\text{horizons}} = 90"
+        caption: Upper bound for one portfolio per day. In practice many combinations are empty or can be reused.
+      - latex: "|D_{\\text{pooled}}| = |D_{\\text{own}} \\cup D_{\\text{vendor}}|"
+        caption: Observations are counted by day, so vendor data helps only on days without an own trade (MAR31.13).
+  variables:
+    - {symbol: "\\text{F,C}", name: full set, meaning: "All factors, current period (MAR33.6)", units: "—"}
+    - {symbol: "\\text{R,C}", name: reduced set, meaning: "Reduced factors, current period", units: "—"}
+    - {symbol: "\\text{R,S}", name: reduced set under stress, meaning: "Reduced factors, stressed period", units: "—"}
+    - {symbol: "D", name: observation days, meaning: "Days with at least one real price", units: days}
+  worked_example:
+    intro: |
+      A credit spread has 30 of the bank's own trades in the year and no trade for 75 days in the middle.
+      A vendor pool would raise the count to 80 but has the same quiet period.
+    steps:
+      - {label: "Own data: count", math: "30 \\ge 24", result: "enough observations"}
+      - {label: "Own data: worst 90-day period", math: "1 < 4", result: "fails; the factor is an NMRF"}
+      - {label: "Pooled data: worst 90-day period", math: "4 \\ge 4", result: "passes, although the gap is the same length"}
+      - {label: "What changed", result: "no market activity, only evidence"}
+  related_concepts:
+    - {slug: rfet, title: Risk Factor Eligibility Test (RFET)}
+    - {slug: pla-test, title: "P&L Attribution Test (PLA)"}
+    - {slug: trading-desk-structure, title: Trading desk structure}
+    - {slug: sensitivities-based-method, title: Sensitivities-Based Method (SBM)}
+    - {slug: model-limitations, title: Model limitations}
+exercise:
+  calc_id: rfet_check
+  title: What is a data feed worth?
+  defaults: {observations: 30, gap_days: 75}
+  description: |
+    The defaults show the bank's own trades: 30 observations, a 75-day gap and a failure. Raise
+    observations to **80**, as a vendor pool might: the factor passes with the same gap. Then return to 30
+    and shorten the gap to **45** days: one or two well-timed prices would have been enough.
+regulatory_references:
+  - {id: MAR31.13, note: "Eligibility test counts"}
+  - {id: MAR31.26, note: "Data quality principles"}
+  - {id: MAR32.42, note: "P&L attribution thresholds"}
+  - {id: MAR33.6, note: "The three ES measures"}
+  - {id: MAR20.2, note: "The SA is calculated and reported monthly"}
+questions:
+  - id: q1
+    stem: A liquid factor fails the eligibility test. What should be checked first?
+    choices: ["The confidence level", "Whether trades and vendor data are mapped to it", "The multiplier", "The output floor"]
+    answer_index: 1
+    rationale: For a factor that does trade, the usual cause is missing or unmapped evidence.
+  - id: q2
+    stem: Why is a wrong SA bucket hard to detect?
+    choices: ["It stops the calculation", "The supervisor sets it", "The calculation runs and gives a plausible number", "Buckets change every day"]
+    answer_index: 2
+    rationale: Mapping errors are silent, so they need independent checks.
+  - id: q3
+    stem: Risk and front office use different closing times for the same curve. Where does it show first?
+    choices: ["In the P&L attribution test", "In the residual risk add-on", "In the Tier 2 ratio", "Nowhere"]
+    answer_index: 0
+    rationale: Timing differences break the link between HPL and RTPL.

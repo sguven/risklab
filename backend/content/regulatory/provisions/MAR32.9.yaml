@@ -1,0 +1,18 @@
+id: MAR32.9
+title: Backtesting zones and multipliers
+excerpt_kind: paraphrase
+excerpt: 'For 250 observations: 0 to 4 exceptions green (1.50); 5 to 9 amber (1.70, 1.76, 1.83, 1.88,
+  1.92); 10 or more red (2.00).'
+plain_language: More surprises, more capital.
+technical_interpretation: A correct 99% model still leaves the green zone in about 11% of years.
+mathematical_implications: $P(X\ge5)\approx10.8\%$ for $X\sim\mathrm{Bin}(250,\,0.01)$
+related_calculations:
+- calc_id: backtest_traffic_light
+- calc_id: ima_capital
+related_topics:
+- slug: backtesting
+cross_references:
+- id: MAR32.5
+  relation: counting rule
+- id: MAR33.42
+  relation: use in capital

@@ -1,0 +1,15 @@
+id: MAR22.24
+title: Default risk weights
+excerpt_kind: paraphrase
+excerpt: AAA 0.5%, AA 2%, A 3%, BBB 6%, BB 15%, B 30%, CCC 50%, unrated 15%, defaulted 100%.
+plain_language: The weight rises steeply once a name leaves investment grade.
+technical_interpretation: Claims on sovereigns and similar entities may receive a zero weight at national
+  discretion (MAR22.7).
+mathematical_implications: No formula in this paragraph; it sets a scope or process requirement.
+related_calculations:
+- calc_id: drc_nonsec
+related_topics:
+- slug: default-risk-charge
+cross_references:
+- id: MAR22.25
+  relation: application

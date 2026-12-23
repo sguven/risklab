@@ -1,0 +1,17 @@
+id: RBC25.5
+title: Purposes that put an instrument in the trading book
+excerpt_kind: paraphrase
+excerpt: Instruments held for short-term resale, to profit from short-term price moves, to lock in arbitrage
+  profits, or to hedge such positions belong in the trading book from initial recognition, unless RBC25.3
+  or RBC25.8 applies.
+plain_language: Purpose decides. If you plan to sell it soon or trade the price, it is trading book.
+technical_interpretation: The purpose must be documented when the instrument is first recognised.
+mathematical_implications: No formula in this paragraph; it sets a scope or process requirement.
+related_calculations:
+- calc_id: book_switch
+related_topics:
+- slug: trading-book-boundary
+- slug: trading-book-vs-banking-book
+cross_references:
+- id: RBC25.9
+  relation: presumptive list

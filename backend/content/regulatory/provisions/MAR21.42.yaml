@@ -1,0 +1,19 @@
+id: MAR21.42
+title: GIRR delta risk weights
+excerpt_kind: paraphrase
+excerpt: 'Risk weights by tenor: 1.7% at 0.25 and 0.5 years, 1.6% at 1 year, 1.3% at 2 years, 1.2% at
+  3 years and 1.1% from 5 to 30 years.'
+plain_language: Short rates get the larger shock.
+technical_interpretation: For specified currencies the weights may be divided by √2 (MAR21.44).
+mathematical_implications: $WS_k=RW_k\,s_k$ with $s_k=PV01_k/0.0001$
+related_calculations:
+- calc_id: sbm_girr_delta
+- calc_id: bond_rate_risk
+related_topics:
+- slug: sensitivities-based-method
+- slug: interest-rate-risk
+cross_references:
+- id: MAR21.4
+  relation: aggregation
+- id: MAR21.46
+  relation: tenor correlations
