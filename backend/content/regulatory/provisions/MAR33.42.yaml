@@ -1,0 +1,17 @@
+id: MAR33.42
+title: The multiplier
+excerpt_kind: paraphrase
+excerpt: The factor is 1.5 unless the supervisor sets it higher. A backtesting add-on between 0 and 0.5
+  is added.
+plain_language: Good forecasting is rewarded, bad forecasting is charged.
+technical_interpretation: The add-on uses the larger of the actual and hypothetical exception counts.
+mathematical_implications: $m_c=1.5+\text{add-on},\quad 0\le\text{add-on}\le0.5$
+related_calculations:
+- calc_id: ima_capital
+- calc_id: backtest_traffic_light
+related_topics:
+- slug: ima-capital-requirements
+- slug: backtesting
+cross_references:
+- id: MAR32.9
+  relation: table of multipliers

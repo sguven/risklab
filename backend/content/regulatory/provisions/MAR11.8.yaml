@@ -1,0 +1,18 @@
+id: MAR11.8
+title: IMA banks must also compute the SA
+excerpt_kind: paraphrase
+excerpt: A bank that uses the IMA for any desk must also calculate the standardised approach for all instruments
+  across all desks, and for each IMA-eligible desk on a standalone basis.
+plain_language: Having a model never frees a bank from the standard calculation.
+technical_interpretation: The standalone figures feed the PLA surcharge; the bank-wide figure enters the
+  total capital formula in MAR33.43.
+mathematical_implications: No formula in this paragraph; it sets a scope or process requirement.
+related_calculations:
+- calc_id: ima_capital
+related_topics:
+- slug: sa-vs-ima-overview
+cross_references:
+- id: MAR33.43
+  relation: uses the SA figures
+- id: MAR33.45
+  relation: surcharge

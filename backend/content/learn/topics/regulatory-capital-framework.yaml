@@ -1,0 +1,93 @@
+title: Regulatory capital framework
+level: beginner
+summary: How a market risk number becomes risk-weighted assets, how those become a capital ratio, and when the output floor takes over.
+sections:
+  concept: |
+    Banks fund themselves mostly with other people's money. **Regulatory capital** is the part that
+    can absorb losses, and the rules require enough of it for the risks taken.
+
+    The chain has three links:
+
+    1. Each risk produces **risk-weighted assets (RWA)**: credit, market and operational.
+    2. Capital divided by RWA gives the **ratios**.
+    3. The ratios must exceed **minimums**: 4.5% for CET1, 6% for Tier 1 and 8% for total capital
+       (RBC20.1), plus buffers.
+
+    Market risk rules produce a capital amount, so it is multiplied by **12.5** (one divided by 8%) to
+    become RWA and join the others.
+
+    A final check, the **output floor**, stops models from lowering RWA too far. RWA cannot fall below
+    72.5% of what the standardised approaches would give (RBC20.4).
+  why_it_matters: |
+    - **It explains why a trading desk affects the whole bank.** Every million of market risk capital adds
+      12.5 million of RWA.
+    - **The floor can remove the benefit of a good model.** When it binds, a lower IMA number changes
+      nothing in the ratio.
+    - **Quality of capital counts.** CET1, mainly shares and retained earnings, is the strictest test.
+    - **Minimums are not targets.** A capital conservation buffer of 2.5% of RWA in CET1 applies to all
+      banks on top, so 7% is the practical starting point before any other buffers.
+  real_world_example: |
+    A bank spends two years building an internal market risk model. Capital falls as planned. The
+    treasurer then points out that the output floor binds: RWA in the ratio is set by the
+    standardised approaches, and the ratio does not move. The project still has value for risk
+    management. The capital benefit appears only if the floor stops binding, for example because
+    standardised RWA falls.
+  mathematical_logic:
+    intro: Amounts are in billions. SA marks figures computed with standardised approaches only.
+    formulas:
+      - latex: "RWA_{pre} = RWA_{credit} + 12.5\\,K_{market} + RWA_{op}"
+        caption: RWA under the bank's own approaches.
+      - latex: "RWA = \\max\\{RWA_{pre};\\ 72.5\\%\\times RWA_{SA}\\}"
+        caption: RBC20.4. The output floor, phased in under RBC90.
+      - latex: "\\text{CET1 ratio} = \\frac{CET1}{RWA} \\ge 4.5\\%"
+        caption: RBC20.1. The same test applies to Tier 1 at 6% and total capital at 8%.
+  variables:
+    - {symbol: "K_{market}", name: market risk capital, meaning: "Output of the SA or IMA", units: currency}
+    - {symbol: "RWA", name: risk-weighted assets, meaning: "Denominator of every capital ratio", units: currency}
+    - {symbol: "RWA_{SA}", name: floor base, meaning: "Total RWA using standardised approaches only", units: currency}
+    - {symbol: "CET1", name: common equity Tier 1, meaning: "Shares and retained earnings after deductions", units: currency}
+  worked_example:
+    intro: |
+      A bank has CET1 of 52, additional Tier 1 of 8 and Tier 2 of 10. Its models give credit RWA of 280
+      and market risk capital of 4; operational RWA is 60. Under the standardised approaches credit RWA
+      would be 480 and market risk capital 5.6.
+    steps:
+      - {label: "Market RWA", math: "12.5\\times 4", result: "50"}
+      - {label: "RWA before the floor", math: "280 + 50 + 60", result: "390"}
+      - {label: "Floor base", math: "480 + 12.5\\times 5.6 + 60", result: "610"}
+      - {label: "Output floor", math: "72.5\\%\\times 610", result: "442.25, which binds"}
+      - {label: "CET1 ratio", math: "52/442.25", result: "11.8%; without the floor it would be 13.3%"}
+      - {label: "CET1 above 7%", math: "52 - 7\\%\\times 442.25", result: "21.0"}
+  related_concepts:
+    - {slug: risk-weighted-assets, title: Risk-weighted assets}
+    - {slug: ima-capital-requirements, title: IMA capital requirements}
+    - {slug: sa-vs-ima-overview, title: Standardised Approach vs Internal Models Approach}
+    - {slug: trading-book-boundary, title: Trading book boundary}
+    - {slug: regulatory-capital, title: Regulatory capital}
+exercise:
+  calc_id: capital_ratio
+  title: When does the floor bind?
+  description: |
+    The defaults reproduce the worked example, where the floor binds. Double market capital from 4 to
+    **8**: the CET1 ratio does not move at all. Then lower standardised credit RWA to **400**: the floor
+    stops binding, and market risk capital matters again.
+regulatory_references:
+  - {id: RBC20.1, note: "Minimum ratios"}
+  - {id: RBC20.4, note: "RWA and the output floor"}
+  - {id: MAR33.46, note: "Conversion of IMA capital to RWA"}
+questions:
+  - id: q1
+    stem: Market risk capital rises by 2bn. Market RWA rises by…
+    choices: ["2bn", "16bn", "25bn", "12.5bn"]
+    answer_index: 2
+    rationale: "2 × 12.5 = 25."
+  - id: q2
+    stem: The output floor binds. A better internal model lowers market risk capital. The CET1 ratio…
+    choices: ["Stays the same", "Rises", "Falls", "Becomes 8%"]
+    answer_index: 0
+    rationale: RWA is set by the standardised approaches while the floor binds.
+  - id: q3
+    stem: Where does the factor 12.5 come from?
+    choices: ["The 97.5% confidence level", "The 1.5 multiplier", "The 72.5% floor", "One divided by the 8% minimum"]
+    answer_index: 3
+    rationale: It converts a capital amount into the RWA that would require it at 8%.

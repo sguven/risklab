@@ -1,0 +1,17 @@
+id: MAR22.11
+title: Gross jump-to-default
+excerpt_kind: paraphrase
+excerpt: Gross JTD is a function of loss given default, notional and the P&L already taken on the position.
+plain_language: What you would lose today, without counting losses you have already booked.
+technical_interpretation: LGD is 100% for equity and non-senior debt, 75% for senior debt and 25% for
+  covered bonds (MAR22.12).
+mathematical_implications: $JTD_{long}=\max(LGD\times N+P\&L,\,0)$, $JTD_{short}=\min(LGD\times N+P\&L,\,0)$
+related_calculations:
+- calc_id: drc_nonsec
+- calc_id: credit_bond
+related_topics:
+- slug: default-risk-charge
+- slug: credit-spread-risk
+cross_references:
+- id: MAR22.19
+  relation: offsetting

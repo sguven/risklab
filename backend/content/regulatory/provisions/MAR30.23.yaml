@@ -1,0 +1,16 @@
+id: MAR30.23
+title: Three types of stress scenario
+excerpt_kind: paraphrase
+excerpt: The stress programme combines supervisory scenarios, simulations of past crises with changes
+  in volatilities and correlations, and scenarios the bank develops for its own portfolio.
+plain_language: Someone else’s scenario, a past one, and one designed to hurt you in particular.
+technical_interpretation: Results are reviewed at least monthly by senior management (MAR30.11), and vulnerabilities
+  call for prompt action (MAR30.12).
+mathematical_implications: No formula in this paragraph; it sets a scope or process requirement.
+related_calculations:
+- calc_id: stress_scenario
+related_topics:
+- slug: stress-testing
+cross_references:
+- id: MAR30
+  relation: stress testing programme

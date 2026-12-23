@@ -93,6 +93,6 @@ questions:
     rationale: The SA is the fallback and the basis for comparability across banks.
   - id: q4
     stem: Basel 2.5 (2009) added…
-    choices: [Expected Shortfall and liquidity horizons, Stressed VaR, the Incremental Risk Charge and the Comprehensive Risk Measure, The sensitivities-based method, Desk-level approval]
+    choices: ["Expected Shortfall and liquidity horizons", "Stressed VaR, the Incremental Risk Charge and the Comprehensive Risk Measure", "The sensitivities-based method", "Desk-level approval"]
     answer_index: 1
     rationale: Basel 2.5 was the interim patch; ES, liquidity horizons, SBM and desk approval came with FRTB.

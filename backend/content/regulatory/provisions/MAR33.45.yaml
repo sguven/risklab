@@ -1,0 +1,19 @@
+id: MAR33.45
+title: PLA surcharge
+excerpt_kind: paraphrase
+excerpt: k times the amount by which the SA of approved desks exceeds their model capital, floored at
+  zero. k is half the share of amber desks in that SA figure.
+plain_language: Amber desks give back part of the benefit of having a model.
+technical_interpretation: If every approved desk is amber, half of the benefit is lost.
+mathematical_implications: $k=0.5\times\frac{\sum_{i\in A}SA_i}{\sum_{i\in G,A}SA_i}$, surcharge $=k\max\{0,\
+  SA_{G,A}-IMA_{G,A}\}$
+related_calculations:
+- calc_id: ima_capital
+related_topics:
+- slug: ima-capital-requirements
+- slug: pla-test
+cross_references:
+- id: MAR32.42
+  relation: zones
+- id: MAR33.43
+  relation: where it is added

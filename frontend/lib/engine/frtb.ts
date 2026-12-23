@@ -65,7 +65,7 @@ function binomialTail(k: number, n: number, p: number): number {
   return total;
 }
 
-function lcgNormals(seed: number, n: number): number[] {
+export function lcgNormals(seed: number, n: number): number[] {
   let x = (seed * 7919) % 2147483647 || 1;
   const out: number[] = [];
   for (let i = 0; i < n + 10; i++) {

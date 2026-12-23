@@ -1,0 +1,15 @@
+id: MAR22.23
+title: Hedge benefit ratio
+excerpt_kind: paraphrase
+excerpt: The ratio of net long JTD to the sum of net long JTD and the absolute value of net short JTD,
+  before risk weights.
+plain_language: A short in another name counts as a hedge, at a discount.
+technical_interpretation: Computed per bucket across rating categories.
+mathematical_implications: $HBR=\frac{\sum netJTD_{long}}{\sum netJTD_{long}+\sum|netJTD_{short}|}$
+related_calculations:
+- calc_id: drc_nonsec
+related_topics:
+- slug: default-risk-charge
+cross_references:
+- id: MAR22.25
+  relation: used in bucket capital

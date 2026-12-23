@@ -1,0 +1,90 @@
+title: Interest rate risk
+level: beginner
+summary: Why bond prices fall when yields rise, how DV01, duration and convexity measure it, and why one number cannot describe a whole curve.
+sections:
+  concept: |
+    **Interest rate risk** is the risk that a change in rates changes the value of a position. A bond
+    is a promise of fixed payments. When market rates rise, those payments are worth less today, so
+    the price falls.
+
+    Three measures do most of the work:
+
+    - **DV01** (or PV01): the money lost when yields rise by one basis point (0.01%).
+    - **Modified duration**: the same thing as a percentage of price, per 1% move in yield.
+    - **Convexity**: the correction for large moves. For an ordinary bond it helps the holder.
+
+    Rates are not one number but a **curve**, with a level for each maturity. A book can be neutral to
+    a parallel move and still lose when the curve steepens.
+  why_it_matters: |
+    - **It is present in almost everything.** Bonds, swaps, loans, and the financing of any position.
+    - **Long maturities carry the risk.** In the example below, a 30-year bond has about twice the DV01
+      of a 10-year bond with the same face value.
+    - **A zero total can hide a large position.** DV01 of +100,000 at 2 years and −100,000 at 10 years
+      adds to zero, and is a bet on the shape of the curve.
+    - **Capital looks tenor by tenor.** The SA requires a sensitivity at ten maturities, with risk
+      weights from 1.7% at the short end to 1.1% from five years on (MAR21.42).
+  real_world_example: |
+    A bank invests short-term deposits in long-dated government bonds. No default risk, steady
+    income. Then policy rates rise quickly. The bonds lose market value every month while the
+    deposits need higher rates to stay. Nothing has defaulted and every coupon is paid, yet the bank
+    would realise a large loss if it had to sell. The risk was in the maturity, not in the issuer.
+  mathematical_logic:
+    intro: |
+      Price is the discounted value of the cash flows. The first two derivatives with respect to the
+      yield give duration and convexity.
+    formulas:
+      - latex: "P = \\sum_{k=1}^{2T}\\frac{c/2}{(1+y/2)^k} + \\frac{F}{(1+y/2)^{2T}}"
+        caption: Bond with semi-annual coupons, annual coupon amount c, face value F.
+      - latex: "D = -\\frac{1}{P}\\frac{dP}{dy}, \\qquad \\mathrm{DV01} = D\\,P\\times 0.0001"
+        caption: Modified duration and DV01.
+      - latex: "\\Delta P \\approx -D\\,P\\,\\Delta y + \\tfrac12\\,C\\,P\\,(\\Delta y)^2"
+        caption: Second-order approximation; C is convexity.
+  variables:
+    - {symbol: "y", name: yield, meaning: "Single discount rate that gives the market price", units: "% p.a."}
+    - {symbol: "D", name: modified duration, meaning: "Percentage price fall for a 1% rise in yield", units: years}
+    - {symbol: "C", name: convexity, meaning: "Curvature of price against yield; positive for ordinary bonds", units: "years²"}
+    - {symbol: "\\mathrm{DV01}", name: dollar value of a basis point, meaning: "Loss for a 0.01% rise in yield", units: currency}
+  worked_example:
+    intro: |
+      A 10-year bond with a 4% coupon and 10m face value yields 4.5%. The yield rises by 100 basis
+      points.
+    steps:
+      - {label: "Price today", result: "9,600,907"}
+      - {label: "Modified duration", result: "8.115 years"}
+      - {label: "DV01", math: "8.115\\times 9{,}600{,}907\\times 0.0001", result: "7,791"}
+      - {label: "Loss by duration alone", math: "7{,}791\\times 100", result: "−779,133"}
+      - {label: "Add convexity of 78.0", math: "+\\tfrac12\\times 78.0\\times 9{,}600{,}907\\times 0.01^2", result: "−741,687"}
+      - {label: "Loss by full repricing", result: "−742,951"}
+  related_concepts:
+    - {slug: credit-spread-risk, title: Credit spread risk}
+    - {slug: risk-factors, title: Risk factors}
+    - {slug: sensitivities-based-method, title: Sensitivities-Based Method (SBM)}
+    - {slug: girr, title: General Interest Rate Risk (GIRR)}
+    - {slug: trading-book-vs-banking-book, title: Trading Book vs Banking Book}
+exercise:
+  calc_id: bond_rate_risk
+  title: When duration is not enough
+  description: |
+    The defaults reproduce the worked example. Set the shock to **1** bp: all three answers agree. Set
+    it to **300** bp: duration overstates the loss by about 300,000 and convexity recovers most of it.
+    Then set maturity to **30** years and compare DV01.
+regulatory_references:
+  - {id: MAR21.42, note: "Risk weights by tenor"}
+  - {id: MAR21.46, note: "Correlation between tenors"}
+  - {id: MAR33.12, note: "Liquidity horizons for rates, from 10 to 60 days"}
+questions:
+  - id: q1
+    stem: DV01 is 7,800. Yields rise by 25 basis points. The approximate loss is…
+    choices: ["7,800", "78,000", "195,000", "1,950,000"]
+    answer_index: 2
+    rationale: "7,800 × 25 = 195,000."
+  - id: q2
+    stem: For a large rise in yields, duration alone…
+    choices: ["Is exact", "Overstates the loss on an ordinary bond", "Understates the loss on an ordinary bond", "Gives the wrong sign"]
+    answer_index: 1
+    rationale: Positive convexity makes the true loss smaller than the straight-line estimate.
+  - id: q3
+    stem: A book has zero total DV01. It…
+    choices: ["May still lose if the curve changes shape", "Has no rate risk", "Has no capital requirement", "Must hold only cash"]
+    answer_index: 0
+    rationale: Offsetting positions at different maturities are exposed to the slope of the curve.

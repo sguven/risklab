@@ -1,0 +1,18 @@
+id: MAR21.46
+title: GIRR correlations between tenors
+excerpt_kind: paraphrase
+excerpt: Table 2 sets the correlation between two tenors of the same curve. It falls with the distance
+  between them and never goes below 40%.
+plain_language: Neighbouring maturities hedge each other well; distant ones only partly.
+technical_interpretation: For different curves in the same currency the figure is multiplied by 99.90%
+  (MAR21.47).
+mathematical_implications: $\rho_{kl}=\max\left(e^{-0.03\,|T_k-T_l|/\min(T_k,T_l)},\ 40\%\right)$ reproduces
+  the table.
+related_calculations:
+- calc_id: sbm_girr_delta
+related_topics:
+- slug: sensitivities-based-method
+- slug: interest-rate-risk
+cross_references:
+- id: MAR21.6
+  relation: stressed up and down

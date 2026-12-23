@@ -1,0 +1,21 @@
+id: MAR30.4
+title: Scope of model approval and desk nomination
+excerpt_kind: paraphrase
+excerpt: Approval rests on qualitative criteria, on nomination of desks and on desk-level approval with
+  eligible risk factors. Desks may not be left out only because the SA gives less capital.
+plain_language: The bank chooses which desks to put forward, in writing, and cannot pick by price.
+technical_interpretation: Desks not nominated at approval are ineligible for at least one year. Desk-level
+  backtesting and PLA run quarterly.
+mathematical_implications: No formula in this paragraph; it sets a scope or process requirement.
+related_calculations:
+- calc_id: backtest_traffic_light
+related_topics:
+- slug: trading-desk-structure
+- slug: sa-vs-ima-overview
+cross_references:
+- id: MAR12.1
+  relation: desk definition
+- id: MAR32.19
+  relation: desk backtesting
+- id: MAR32.42
+  relation: PLA

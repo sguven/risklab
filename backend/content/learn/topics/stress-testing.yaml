@@ -1,0 +1,92 @@
+title: Stress testing
+level: intermediate
+summary: Asking what would hurt instead of what is likely, by applying severe scenarios and by working backwards from a loss you cannot afford.
+sections:
+  concept: |
+    VaR describes ordinary bad days using recent history. A **stress test** asks a different question:
+    *how much would we lose if this happened?* No probability is attached.
+
+    There are three common kinds:
+
+    - **Historical**: replay a past crisis on today's positions.
+    - **Hypothetical**: design a plausible shock that has not happened yet.
+    - **Reverse**: start from a loss that would break a limit and find what would cause it.
+
+    Basel asks IMA banks to combine scenarios set by supervisors, scenarios based on past crises and
+    changes in volatilities and correlations, and scenarios the bank designs for its own
+    vulnerabilities (MAR30.23).
+  why_it_matters: |
+    - **It covers what models cannot.** VaR only knows its own data window. A stress test can include a
+      broken peg or a closed market.
+    - **Losses are not proportional.** With short options, doubling the shock can more than double the
+      loss. The example below shows it.
+    - **It must lead to action.** When a test reveals a weakness the bank is expected to reduce it
+      promptly (MAR30.12), and senior management reviews results at least monthly (MAR30.11).
+    - **The weak point is imagination.** Scenarios tend to resemble the last crisis. Reverse tests help
+      because they start from the portfolio, not from history.
+  real_world_example: |
+    A credit and equity options desk reports a stable VaR of 1m. Its monthly stress test applies a
+    risk-off scenario: spreads wider, equities down, volatility up. The loss is 6.6m, which management
+    accepts. A reverse test then shows that a shock only 1.8 times as large reaches the 15m limit,
+    because sold options add losses faster and faster. The discussion moves from "is 6.6m acceptable?"
+    to "how sure are we that it stops there?"
+  mathematical_logic:
+    intro: |
+      For a scenario with shocks $x_i$ applied to sensitivities $\delta_i$, and gamma $\Gamma$ in equities:
+    formulas:
+      - latex: "P\\&L(m) = m\\sum_i \\delta_i x_i + \\tfrac12\\,m^2\\,\\Gamma\\,x_{eq}^2 = a\\,m + b\\,m^2"
+        caption: Stress P&L when all shocks are scaled by a severity m.
+      - latex: "a\\,m + b\\,m^2 = -L"
+        caption: Reverse stress. Solve for the smallest positive m that produces a loss of L.
+  variables:
+    - {symbol: "x_i", name: shock, meaning: "Move applied to risk factor i", units: "bp, %, points"}
+    - {symbol: "\\delta_i", name: sensitivity, meaning: "P&L per unit of that move", units: currency}
+    - {symbol: "\\Gamma", name: gamma, meaning: "Change in equity sensitivity per 1%; negative when options are sold", units: currency}
+    - {symbol: "m", name: severity, meaning: "Multiplier on the whole scenario", units: "—"}
+    - {symbol: "L", name: loss limit, meaning: "Loss the bank does not want to exceed", units: currency}
+  worked_example:
+    intro: |
+      The risk-off scenario is invented for teaching: rates −75bp, spreads +200bp, equities −25%,
+      foreign currency −8%, volatility +20 points. Sensitivities are the simulator defaults.
+    steps:
+      - {label: "Rates", math: "-20{,}000\\times(-75)", result: "+1,500,000"}
+      - {label: "Credit spreads", math: "-15{,}000\\times 200", result: "−3,000,000"}
+      - {label: "Equity delta", math: "80{,}000\\times(-25)", result: "−2,000,000"}
+      - {label: "Equity gamma", math: "\\tfrac12\\times(-6{,}000)\\times 25^2", result: "−1,875,000"}
+      - {label: "FX and volatility", math: "50{,}000\\times(-8) - 40{,}000\\times 20", result: "−1,200,000"}
+      - {label: "Total", result: "−6,575,000, or 6.6 times daily VaR"}
+      - {label: "Reverse: reach a 15m loss", math: "-4.7m - 1.875m^2 = -15", result: "m = 1.84"}
+  related_concepts:
+    - {slug: value-at-risk, title: Value at Risk (VaR)}
+    - {slug: expected-shortfall, title: Expected Shortfall (ES)}
+    - {slug: market-risk-fundamentals, title: Market risk fundamentals}
+    - {slug: stressed-expected-shortfall, title: Stressed Expected Shortfall}
+    - {slug: ses, title: Stress Scenario Risk Measure (SES)}
+exercise:
+  calc_id: stress_scenario
+  title: Find the breaking point
+  description: |
+    The defaults reproduce the worked example. Set severity to **2**: the loss is 16.9m, not 13.2m, and
+    the biggest driver switches from credit to equity gamma. Then set gamma to **0** and watch the
+    breaking point move out. Try **stagflation** too, where rates stop helping.
+regulatory_references:
+  - {id: MAR30.19, note: "A rigorous programme at desk and bank level"}
+  - {id: MAR30.23, note: "Supervisory, historical and bank-designed scenarios"}
+  - {id: MAR30.11, note: "Monthly review by senior management"}
+  - {id: MAR30.12, note: "Action when a weakness is found"}
+questions:
+  - id: q1
+    stem: What does a reverse stress test start from?
+    choices: ["A past crisis", "A loss that would be unacceptable", "The current VaR", "A supervisor's scenario"]
+    answer_index: 1
+    rationale: It works back from the outcome to the scenario that causes it.
+  - id: q2
+    stem: A book has sold options. Doubling every shock…
+    choices: ["Doubles the loss exactly", "Leaves the loss unchanged", "Can more than double the loss", "Halves the loss"]
+    answer_index: 2
+    rationale: Negative gamma grows with the square of the move.
+  - id: q3
+    stem: A stress loss is 8 times VaR. This means…
+    choices: ["VaR is wrong", "The scenario is impossible", "The bank must stop trading", "The two answer different questions"]
+    answer_index: 3
+    rationale: VaR is a quantile of ordinary days; a stress loss has no probability attached.

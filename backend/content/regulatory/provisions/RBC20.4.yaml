@@ -1,0 +1,18 @@
+id: RBC20.4
+title: RWA and the output floor
+excerpt_kind: paraphrase
+excerpt: RWA is the higher of the sum of credit, market and operational RWA under the nominated approaches,
+  and 72.5% of the same sum under standardised approaches only.
+plain_language: Internal models can lower RWA, but not below 72.5% of the standardised figure.
+technical_interpretation: The floor applies to total RWA, not risk by risk, so a saving in market risk
+  can be absorbed by credit risk. It is phased in under RBC90.
+mathematical_implications: $RWA=\max\{RWA_{pre};\ 72.5\%\times RWA_{SA}\}$
+related_calculations:
+- calc_id: capital_ratio
+related_topics:
+- slug: regulatory-capital-framework
+cross_references:
+- id: RBC20.1
+  relation: ratios that use this RWA
+- id: MAR33.46
+  relation: market risk RWA under the IMA

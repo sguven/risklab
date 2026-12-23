@@ -33,8 +33,9 @@ export function TopBar({
       </div>
       <div className="flex items-center gap-2 shrink-0">
         {health ? (
-          <Badge tone="navy" title={`Engine ${health.engine_version}`}>
-            {health.regulatory_version}
+          <Badge tone="navy" title={`${health.regulatory_version} · engine ${health.engine_version}`}>
+            <span className="hidden md:inline">{health.regulatory_version}</span>
+            <span className="md:hidden">Basel MAR 2023</span>
           </Badge>
         ) : (
           <Badge tone="danger" title={healthError ?? "API unreachable"}>

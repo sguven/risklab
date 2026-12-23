@@ -1,0 +1,18 @@
+id: MAR33.43
+title: Total market risk capital
+excerpt_kind: paraphrase
+excerpt: Model capital for approved desks, plus the PLA surcharge and the standardised charge for other
+  desks, limited by the SA for all desks, plus any excess of model capital over the SA of the same desks.
+plain_language: SA limits the surcharge, but it does not cap a model that shows more risk than SA.
+technical_interpretation: With $IMA_{G,A}\le SA_{G,A}$ the last term is zero.
+mathematical_implications: $ACR=\min\{IMA_{G,A}+\text{surcharge}+C_U;\ SA_{all}\}+\max\{0;\ IMA_{G,A}-SA_{G,A}\}$
+related_calculations:
+- calc_id: ima_capital
+related_topics:
+- slug: ima-capital-requirements
+- slug: sa-vs-ima-overview
+cross_references:
+- id: MAR33.41
+  relation: C_A
+- id: MAR33.45
+  relation: surcharge

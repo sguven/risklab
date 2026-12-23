@@ -1,0 +1,18 @@
+id: MAR21.7
+title: The largest scenario becomes the requirement
+excerpt_kind: paraphrase
+excerpt: Risk class requirements are summed for each correlation scenario, and the largest of the three
+  portfolio totals is the SBM requirement.
+plain_language: One scenario is chosen for the whole portfolio, not one per risk class.
+technical_interpretation: A single risk class can therefore be capitalised under a scenario that is not
+  its own worst.
+mathematical_implications: $SBM=\max\{\text{low},\ \text{medium},\ \text{high}\}$
+related_calculations:
+- calc_id: sbm_girr_delta
+related_topics:
+- slug: sensitivities-based-method
+cross_references:
+- id: MAR21.6
+  relation: the scenarios
+- id: MAR20.4
+  relation: sum with DRC and RRAO

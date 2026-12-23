@@ -102,6 +102,8 @@ a {
 }
 .rl-prose p { margin: 0 0 0.85em; }
 .rl-prose ul, .rl-prose ol { margin: 0 0 0.85em 1.25em; padding: 0; }
+.rl-prose ul { list-style: disc; }
+.rl-prose ol { list-style: decimal; }
 .rl-prose li { margin: 0.2em 0; }
 .rl-prose strong { font-weight: 600; }
 .rl-prose code {
@@ -132,6 +134,9 @@ a {
 .rl-prose h1, .rl-prose h2, .rl-prose h3 { margin: 1.2em 0 0.5em; font-weight: 600; }
 .rl-prose h3 { font-size: 15px; }
 .rl-prose .katex-display { margin: 0.6em 0 1em; overflow-x: auto; overflow-y: hidden; }
+
+/* Long inline formulas scroll inside their paragraph on phones instead of widening the page. */
+@media (max-width: 640px) { .rl-prose p { overflow-x: auto; overflow-y: hidden; } }
 
 /* ---------- Scrollbars on data tables ---------- */
 .rl-scroll::-webkit-scrollbar { height: 8px; width: 8px; }

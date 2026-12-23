@@ -1,0 +1,21 @@
+id: MAR31.13
+title: Risk factor eligibility test
+excerpt_kind: paraphrase
+excerpt: At least 24 real prices in 12 months with no 90-day period containing fewer than four, or at
+  least 100 in 12 months. One observation per day counts. The test is run quarterly.
+plain_language: Often enough and regularly enough, or simply very often.
+technical_interpretation: Failing either way makes the factor non-modellable, and it is capitalised through
+  SES (MAR33.16).
+mathematical_implications: '$|D|\ge24$ and $\min_s\#\{d\in D: s\le d<s+90\}\ge4$, or $|D|\ge100$'
+related_calculations:
+- calc_id: rfet_check
+related_topics:
+- slug: rfet
+- slug: frtb-implementation-challenges
+cross_references:
+- id: MAR31.12
+  relation: real prices
+- id: MAR31.26
+  relation: further principles
+- id: MAR33.16
+  relation: cost of failing

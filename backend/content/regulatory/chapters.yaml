@@ -5,6 +5,13 @@
 version_tag: MAR-2023-01
 verified_on: "2026-11-08"
 chapters:
+  - code: RBC20
+    standard: RBC
+    group: Capital framework
+    title: Calculation of minimum risk-based capital requirements
+    effective_date: "2023-01-01"
+    last_update: "2020-11-26"
+    summary: Minimum CET1, Tier 1 and total capital ratios, the sum of credit, market and operational RWA, and the 72.5% output floor.
   - code: RBC25
     standard: RBC
     group: Boundary

@@ -2,7 +2,7 @@
  * Parity test: TypeScript engine vs the Python reference (fixtures exported by
  * backend/scripts/export_static.py). Run with `npm run parity`.
  *
- *  - deterministic calcs (parametric, liquidity horizon, FX option, all FRTB calcs): every numeric
+ *  - deterministic calcs (parametric, liquidity horizon, FX option, all FRTB and foundation calcs): every numeric
  *    field to 1e-9 relative, text and yes/no fields exactly
  *  - simulated calcs: VaR/ES within a statistical tolerance (different PRNG streams, same distribution)
  */
@@ -13,7 +13,9 @@ import type { CalcSummary } from "../lib/api";
 
 const calcs = new Map((snapshot.calcs as unknown as CalcSummary[]).map((c) => [c.id, c]));
 const DETERMINISTIC = new Set(["var_es_parametric", "liquidity_horizon_scaling", "fx_option_gk",
-  "sbm_girr_delta", "drc_nonsec", "rfet_check", "backtest_traffic_light", "pla_test", "ima_capital"]);
+  "sbm_girr_delta", "drc_nonsec", "rfet_check", "backtest_traffic_light", "pla_test", "ima_capital",
+  "factor_var", "option_explain", "bond_rate_risk", "credit_bond", "equity_hedge", "commodity_curve", "stress_scenario",
+  "mc_option_var", "basel25_capital", "book_switch", "capital_ratio"]);
 let failures = 0, checks = 0;
 
 function close(a: number, b: number, rel: number, label: string) {

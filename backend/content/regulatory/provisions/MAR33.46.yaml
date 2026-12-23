@@ -1,0 +1,16 @@
+id: MAR33.46
+title: From IMA capital to RWA
+excerpt_kind: paraphrase
+excerpt: Market risk RWA under the IMA is the capital requirement multiplied by 12.5.
+plain_language: The bridge from market risk to the capital ratios.
+technical_interpretation: 12.5 is the inverse of the 8% minimum total capital ratio.
+mathematical_implications: $RWA=12.5\times ACR$
+related_calculations:
+- calc_id: ima_capital
+- calc_id: capital_ratio
+related_topics:
+- slug: ima-capital-requirements
+- slug: regulatory-capital-framework
+cross_references:
+- id: RBC20.4
+  relation: total RWA

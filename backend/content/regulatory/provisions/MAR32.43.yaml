@@ -1,0 +1,18 @@
+id: MAR32.43
+title: Red zone and the way back
+excerpt_kind: paraphrase
+excerpt: A red-zone desk must use the standardised approach. It returns only after reaching the green
+  zone and meeting the backtesting requirements over the past 12 months.
+plain_language: Falling out is quick; coming back takes proof.
+technical_interpretation: Amber is not enough to return.
+mathematical_implications: No formula in this paragraph; it sets a scope or process requirement.
+related_calculations:
+- calc_id: pla_test
+related_topics:
+- slug: pla-test
+- slug: trading-desk-structure
+cross_references:
+- id: MAR32.42
+  relation: zones
+- id: MAR32.19
+  relation: backtesting limits

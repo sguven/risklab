@@ -6,6 +6,7 @@
  * (to 1e-9 relative) and simulated calcs statistically by scripts/parity.ts.
  */
 import type { CalcResponse, CalcSummary, ValidationLabel } from "../api";
+import { foundationRunners } from "./foundations";
 import { frtbRunners } from "./frtb";
 import {
   histogram, makeNormal, makeRng, mean, normCdf, normPdf, normPpf, quantileLinear, stdSample, studentT,
@@ -97,6 +98,7 @@ const num = (p: Inputs, k: string) => Number(p[k]);
 const str = (p: Inputs, k: string) => String(p[k]);
 
 const runners: Record<string, Runner> = {
+  ...foundationRunners,
   ...frtbRunners,
 
   var_es_historical(p) {

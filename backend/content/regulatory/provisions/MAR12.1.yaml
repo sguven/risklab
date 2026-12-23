@@ -1,0 +1,18 @@
+id: MAR12.1
+title: Definition of a trading desk
+excerpt_kind: paraphrase
+excerpt: A trading desk is a group of traders or trading accounts that implements a well-defined business
+  strategy within a clear risk management structure.
+plain_language: A desk is defined by strategy and control, not by seating plan.
+technical_interpretation: The desk is the unit of model approval. The structure is proposed by the bank
+  and approved by the supervisor (MAR12.2).
+mathematical_implications: No formula in this paragraph; it sets a scope or process requirement.
+related_calculations:
+- calc_id: backtest_traffic_light
+related_topics:
+- slug: trading-desk-structure
+cross_references:
+- id: MAR12.4
+  relation: required attributes
+- id: MAR30.4
+  relation: nomination

@@ -1,0 +1,18 @@
+id: MAR21.6
+title: Low, medium and high correlation scenarios
+excerpt_kind: paraphrase
+excerpt: The aggregation is repeated with the prescribed correlations, with correlations multiplied by
+  1.25 (capped at 100%), and with reduced correlations.
+plain_language: 'The rule asks: what if the hedge works worse than usual, and what if everything moves
+  together?'
+technical_interpretation: The same shift applies to correlations within and across buckets.
+mathematical_implications: $\rho^{high}=\min(1.25\rho,\,100\%)$, $\rho^{low}=\max(2\rho-100\%,\,75\%\rho)$;
+  the same for $\gamma$.
+related_calculations:
+- calc_id: sbm_girr_delta
+related_topics:
+- slug: sensitivities-based-method
+- slug: market-risk-fundamentals
+cross_references:
+- id: MAR21.7
+  relation: choice of scenario
